@@ -23,7 +23,6 @@ struct Index {
   private dragStartY: number = 0
 
   // ========== 常量 ==========
-  private toolboxWidth: number = 60       // 工具箱宽度
   private toolboxHalfWidth: number = 30     // 半圆宽度
   private dockThreshold: number = 30     // 贴边阈值
   private screenHeight: number = display.getDefaultDisplaySync().height
@@ -34,13 +33,6 @@ struct Index {
     this.toolboxX = this.screenWidth - this.toolboxWidth - 20
     this.toolboxY = 80
   }
-
-  // ========== 常量 ==========
-  private toolboxWidth: number = 60       // 工具箱宽度
-  private toolboxHalfWidth: number = 30     // 半圆宽度
-  private dockThreshold: number = 50     // 贴边阈值
-  private screenHeight: number = display.getDefaultDisplaySync().height
-  private screenWidth: number = display.getDefaultDisplaySync().width
 
   build() {
     Stack({ alignContent: Alignment.Bottom }) {
@@ -231,6 +223,24 @@ struct Index {
     })
 
     this.inputText = ''
+  }
+
+  // ========== 聊天消息项 ==========
+  @Builder ChatItem(message: ChatMessage) {
+    Row() {
+      if (message.isUser) {
+        Blank()
+        this.MessageBubble(message.content, true)
+      } else {
+        this.MessageBubble(message.content, false)
+        Blank()
+      }
+    }
+    .width('100%')
+    .padding({ top: 12, bottom: 12, left: 16, right: 90 })
+    .onClick(() => {
+      // 处理消息点击
+    })
   }
 
   // ========== 贴边判定 ==========
