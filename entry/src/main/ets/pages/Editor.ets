@@ -13,7 +13,7 @@
 @Component
 struct Editor {
   // ========== 变换状态 ==========
-  @State scale: number = 1.0           // 缩放比例
+  @State zoomScale: number = 1.0        // 缩放比例
   @State offsetX: number = 0            // X 轴平移
   @State offsetY: number = 0            // Y 轴平移
 
@@ -103,11 +103,11 @@ struct Editor {
    */
   private drawGrid(): void {
     const ctx = this.canvasContext
-    const step = this.gridSize * this.scale
+    const step = this.gridSize * this.zoomScale
 
     // 计算网格起始偏移（实现网格随画板平移）
-    const startX = (this.canvasWidth / 2 + this.offsetX * this.scale) % step
-    const startY = (this.canvasHeight / 2 + this.offsetY * this.scale) % step
+    const startX = (this.canvasWidth / 2 + this.offsetX * this.zoomScale) % step
+    const startY = (this.canvasHeight / 2 + this.offsetY * this.zoomScale) % step
 
     ctx.strokeStyle = '#E5E7EB'
     ctx.lineWidth = 0.5
@@ -174,8 +174,8 @@ struct Editor {
     const centerX = this.canvasWidth / 2
     const centerY = this.canvasHeight / 2
     return {
-      x: (canvasX + this.offsetX) * this.scale + centerX,
-      y: (canvasY + this.offsetY) * this.scale + centerY
+      x: (canvasX + this.offsetX) * this.zoomScale + centerX,
+      y: (canvasY + this.offsetY) * this.zoomScale + centerY
     }
   }
 
@@ -190,8 +190,8 @@ struct Editor {
     const centerX = this.canvasWidth / 2
     const centerY = this.canvasHeight / 2
     return {
-      x: (screenX - centerX) / this.scale - this.offsetX,
-      y: (screenY - centerY) / this.scale - this.offsetY
+      x: (screenX - centerX) / this.zoomScale - this.offsetX,
+      y: (screenY - centerY) / this.zoomScale - this.offsetY
     }
   }
 
@@ -240,7 +240,7 @@ struct Editor {
       Blank()
 
       // 缩放信息
-      Text(`缩放: ${this.scale.toFixed(1)}x`)
+      Text(`缩放: ${this.zoomScale.toFixed(1)}x`)
         .fontSize(12)
         .fontColor('#5C5E5C')
 
@@ -283,7 +283,7 @@ struct Editor {
    * 思路：将缩放和平移重置为初始值
    */
   private resetView(): void {
-    this.scale = 1.0
+    this.zoomScale = 1.0
     this.offsetX = 0
     this.offsetY = 0
     this.render()
