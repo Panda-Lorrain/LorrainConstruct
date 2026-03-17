@@ -1,6 +1,20 @@
 import { AppConstants, ColorConstants } from '../../constants'
 
 /**
+ * 工具项接口
+ */
+interface ToolItem {
+  key: string
+  label: string
+  icon: string
+}
+
+/**
+ * 工具切换回调类型
+ */
+type ToolChangeCallback = (tool: string) => void
+
+/**
  * 工具面板组件
  */
 @Component
@@ -9,22 +23,22 @@ export struct ToolPalette {
   @Prop currentTool: string
 
   // 工具切换回调
-  onToolChange?: (tool: string) => void
+  onToolChange?: ToolChangeCallback
 
   // 工具列表
-  private tools: Array<{ key: string; label: string; icon: string }> = [
-    { key: AppConstants.TOOL_TYPE.SELECT, label: '选择', icon: '✓' },
-    { key: AppConstants.TOOL_TYPE.POINT, label: '点', icon: '●' },
-    { key: AppConstants.TOOL_TYPE.LINE, label: '线', icon: '─' },
-    { key: AppConstants.TOOL_TYPE.CIRCLE, label: '圆', icon: '○' },
-    { key: AppConstants.TOOL_TYPE.RECTANGLE, label: '矩形', icon: '▭' },
-    { key: AppConstants.TOOL_TYPE.POLYGON, label: '多边形', icon: '⬟' },
+  private tools: ToolItem[] = [
+    { key: 'select', label: '选择', icon: '✓' },
+    { key: 'point', label: '点', icon: '●' },
+    { key: 'line', label: '线', icon: '─' },
+    { key: 'circle', label: '圆', icon: '○' },
+    { key: 'rectangle', label: '矩形', icon: '▭' },
+    { key: 'polygon', label: '多边形', icon: '⬟' },
   ]
 
   build() {
     Column() {
       Row({ space: 4 }) {
-        ForEach(this.tools, (tool) => {
+        ForEach(this.tools, (tool: ToolItem) => {
           this.ToolButton(tool.key, tool.label, tool.icon, tool.key === this.currentTool)
         })
       }
