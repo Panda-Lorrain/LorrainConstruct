@@ -12,11 +12,28 @@ struct Index {
   @State chatMessages: ChatMessage[] = []
 
   // ========== 悬浮工具箱状态 ==========
-  @State toolboxX: number = 300          // 工具箱 X 坐标
+  @State toolboxX: number = 0          // 工具箱 X 坐标
   @State toolboxY: number = 80           // 工具箱 Y 坐标
   @State dockedEdge: DockEdge = 'none' // 贴边方向
   @State isDocked: boolean = false      // 是否贴边
   @State isExpanded: boolean = false    // 是否展开
+
+  // ========== 拖动起始位置 ==========
+  private dragStartX: number = 0
+  private dragStartY: number = 0
+
+  // ========== 常量 ==========
+  private toolboxWidth: number = 60       // 工具箱宽度
+  private toolboxHalfWidth: number = 30     // 半圆宽度
+  private dockThreshold: number = 30     // 贴边阈值
+  private screenHeight: number = display.getDefaultDisplaySync().height
+  private screenWidth: number = display.getDefaultDisplaySync().width
+
+  // ========== 初始化 ==========
+  aboutToAppear() {
+    this.toolboxX = this.screenWidth - this.toolboxWidth - 20
+    this.toolboxY = 80
+  }
 
   // ========== 常量 ==========
   private toolboxWidth: number = 60       // 工具箱宽度
@@ -75,49 +92,8 @@ struct Index {
       .scrollBar(BarState.Auto)
       .backgroundColor(Color.White)
 
-      // ========== 右侧悬浮圆角矩形 ==========
-      Column()
-        .width(this.isDocked && !this.isExpanded ? this.toolboxHalfWidth : this.toolboxWidth)
-        .height(180)
-        .backgroundColor('#FFFFFF')
-        .borderRadius({
-          topLeft: this.isDocked && this.dockedEdge === 'left' && !this.isExpanded ? 9999 : 16,
-          topRight: this.isDocked && this.dockedEdge === 'right' && !this.isExpanded ? 9999 : 16,
-          bottomLeft: this.isDocked && this.dockedEdge === 'left' && !this.isExpanded ? 9999 : 16,
-          bottomRight: this.isDocked && this.dockedEdge === 'right' && !this.isExpanded ? 9999 : 16
-        })
-        .shadow({
-          radius: 12,
-          color: '#1A000000',
-          offsetX: -2,
-          offsetY: 2
-        })
-        .position({ x: this.toolboxX, y: this.toolboxY })
-        .gesture(
-          PanGesture()
-            .onActionUpdate((event: GestureEvent) => {
-              // 更新位置
-              this.toolboxX += event.offsetX
-              this.toolboxY += event.offsetY
-
-              // 限制 Y 在屏幕范围内
-              this.toolboxY = Math.max(0, Math.min(this.toolboxY, this.screenHeight - 180))
-            })
-            .onActionEnd(() => {
-              // 松手，判定是否贴边
-              this.checkDocking()
-            })
-        )
-        .onClick(() => {
-          // 点击切换展开/收起
-          if (this.isDocked) {
-            if (this.isExpanded) {
-              this.collapseToolbox()
-            } else {
-              this.expandToolbox()
-            }
-          }
-        })
+      // ========== 右侧悬浮工具箱 ==========
+      this.FloatingToolbox()
 
       // ========== 底部栏 ==========
       Row() {
@@ -180,19 +156,54 @@ struct Index {
     .backgroundColor(Color.White)
   }
 
-  // ========== 聊天消息项 ==========
-  @Builder ChatItem(message: ChatMessage) {
-    Row() {
-      if (message.isUser) {
-        Blank()
-        this.MessageBubble(message.content, true)
-      } else {
-        this.MessageBubble(message.content, false)
-        Blank()
-      }
+  // ========== 悬浮工具箱 ==========
+  @Builder FloatingToolbox() {
+    Column({ space: 16 }) {
+      this.ToolIcon('💬', '聊天', true)
+      this.ToolIcon('📐', '几何', false)
+      this.ToolIcon('⚙️', '设置', false)
+      this.ToolIcon('ℹ️', '关于', false)
+    }
+    .width(this.toolboxWidth)
+    .height(180)
+    .backgroundColor('#FFFFFF')
+    .borderRadius(16)
+    .shadow({
+      radius: 12,
+      color: '#1A000000',
+      offsetX: 0,
+      offsetY: 4
+    })
+    .position({ x: this.toolboxX, y: this.toolboxY })
+    .gesture(
+      PanGesture({ direction: PanDirection.All, distance: 5 })
+        .onActionStart(() => {
+          this.dragStartX = this.toolboxX
+          this.dragStartY = this.toolboxY
+        })
+        .onActionUpdate((event: GestureEvent) => {
+          this.toolboxX = this.dragStartX + event.offsetX
+          this.toolboxY = this.dragStartY + event.offsetY
+          this.toolboxY = Math.max(0, Math.min(this.toolboxY, this.screenHeight - 180))
+        })
+        .onActionEnd(() => {
+          this.checkDocking()
+        })
+    )
+  }
+
+  // ========== 工具图标 ==========
+  @Builder ToolIcon(emoji: string, label: string, isActive: boolean) {
+    Column({ space: 4 }) {
+      Text(emoji)
+        .fontSize(20)
+
+      Text(label)
+        .fontSize(10)
+        .fontColor(isActive ? '#020204' : '#9E9E9E')
     }
     .width('100%')
-    .padding({ top: 12, bottom: 12, left: 16, right: 90 })
+    .padding({ top: 8, bottom: 8 })
   }
 
   // ========== 消息气泡 ==========
