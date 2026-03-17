@@ -86,7 +86,7 @@ struct Index {
       .backgroundColor(Color.White)
 
       // ========== 右侧悬浮工具箱 ==========
-      this.FloatingToolbox()
+      this.floatingToolbox()
 
       // ========== 底部栏 ==========
       Row() {
@@ -150,7 +150,7 @@ struct Index {
   }
 
   // ========== 悬浮工具箱 ==========
-  @Builder FloatingToolbox() {
+  @Builder floatingToolbox() {
     Column({ space: 16 }) {
       this.ToolIcon('💬', '聊天', true)
       this.ToolIcon('📐', '几何', false)
