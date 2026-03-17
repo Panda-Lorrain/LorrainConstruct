@@ -314,21 +314,21 @@ struct Editor {
       Row() {
         // 缩小
         this.ToolButton('-')
-          .onClick(() => {
-            this.changeZoom(0.8)
-          })
+        .onClick(() => {
+          this.changeZoom(0.8)
+        })
 
         // 放大
         this.ToolButton('+')
-          .onClick(() => {
-            this.changeZoom(1.2)
-          })
+        .onClick(() => {
+          this.changeZoom(1.2)
+        })
 
         // 适应屏幕
         this.ToolButton('适应')
-          .onClick(() => {
-            this.fitToScreen()
-          })
+        .onClick(() => {
+          this.fitToScreen()
+        })
       }
 
       Blank()
@@ -343,26 +343,6 @@ struct Editor {
     .padding({ left: 16, right: 16 })
     .backgroundColor('#FFFFFF')
     .border({ width: { top: 1 }, color: '#F0F0F0' })
-  }
-
-  /**
-   * 控制项组件
-   * 思路：根据激活状态改变样式
-   */
-  @Builder ControlItem(label: string, isActive: boolean, onClick: () => void) {
-    Row() {
-      if (isActive) {
-        // 激活状态的指示器
-        Circle()
-          .width(8)
-          .height(8)
-          .fill('#2825E8')
-      }
-      Text(label)
-        .fontSize(14)
-        .fontColor(isActive ? '#2825E8' : '#5C5E5C')
-    }
-    .onClick(onClick)
   }
 
   /**
