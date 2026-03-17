@@ -1,3 +1,5 @@
+import { AppConstants } from '../../constants'
+
 /**
  * 编辑器控制面板组件
  */
@@ -20,7 +22,7 @@ export struct ControlPanel {
       Row() {
         Text('显示网格')
           .fontSize(14)
-          .fontColor('#5C5E5C')
+          .fontColor(AppConstants.ColorConstants.GRAY_600)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onGridToggle) {
@@ -33,12 +35,12 @@ export struct ControlPanel {
           Circle()
             .width(8)
             .height(8)
-            .fill('#2825E8')
+            .fill(AppConstants.ColorConstants.SECONDARY)
         } else {
           Circle()
             .width(8)
             .height(8)
-            .fill('#F0F0F0')
+            .fill(AppConstants.ColorConstants.GRAY_200)
         }
       }
 
@@ -47,7 +49,7 @@ export struct ControlPanel {
       // 缩放信息
       Text(`缩放: ${this.zoomScale.toFixed(1)}x`)
         .fontSize(12)
-        .fontColor('#5C5E5C')
+        .fontColor(AppConstants.ColorConstants.GRAY_600)
 
       Blank()
 
@@ -56,7 +58,7 @@ export struct ControlPanel {
         // 缩小
         Text('-')
           .fontSize(14)
-          .fontColor('#020204')
+          .fontColor(AppConstants.ColorConstants.PRIMARY)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onZoomOut) {
@@ -67,7 +69,7 @@ export struct ControlPanel {
         // 放大
         Text('+')
           .fontSize(14)
-          .fontColor('#020204')
+          .fontColor(AppConstants.ColorConstants.PRIMARY)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onZoomIn) {
@@ -78,7 +80,7 @@ export struct ControlPanel {
         // 适应屏幕
         Text('适应')
           .fontSize(14)
-          .fontColor('#020204')
+          .fontColor(AppConstants.ColorConstants.PRIMARY)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onFitToScreen) {
@@ -93,7 +95,7 @@ export struct ControlPanel {
       Row() {
         Text('重置视图')
           .fontSize(14)
-          .fontColor('#5C5E5C')
+          .fontColor(AppConstants.ColorConstants.GRAY_600)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onResetView) {
@@ -105,7 +107,7 @@ export struct ControlPanel {
     .width('100%')
     .height(48)
     .padding({ left: 16, right: 16 })
-    .backgroundColor('#FFFFFF')
-    .border({ width: { top: 1 }, color: '#F0F0F0' })
+    .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
+    .border({ width: { top: 1 }, color: AppConstants.ColorConstants.BORDER })
   }
 }

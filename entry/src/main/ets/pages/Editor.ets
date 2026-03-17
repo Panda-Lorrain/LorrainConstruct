@@ -1,18 +1,23 @@
 /**
  * 几何图形编辑器 - 主页面
  * Phase 1: 基础画板框架
+ * Phase 2: 图形绘制（进行中）
  *
  * 功能：
  * 1. Canvas 画板基础框架
  * 2. 网格绘制
  * 3. 坐标轴显示
  * 4. 基本缩放和平移
+ * 5. 工具选择
+ * 6. 图形绘制（点、线、圆、矩形）
  */
 
 import { Toolbar } from '../components/editor/Toolbar'
 import { ControlPanel } from '../components/editor/ControlPanel'
+import { ToolPalette } from '../components/editor/ToolPalette'
 import { CanvasHelper } from '../utils/CanvasHelper'
 import { Coordinate } from '../utils/Coordinate'
+import { AppConstants } from '../constants'
 
 @Entry
 @Component
@@ -25,6 +30,8 @@ struct Editor {
   // ========== 工具状态 ==========
   @State showGrid: boolean = true        // 是否显示网格
   @State gridSize: number = 20            // 网格间距
+  @State currentTool: string = 'select'  // 当前选中的工具
+  @State shapes: any[] = []              // 图形列表（临时）
 
   // ========== 画板尺寸 ==========
   private canvasWidth: number = 0
@@ -33,7 +40,16 @@ struct Editor {
   build() {
     Column() {
       // 顶部工具栏
-      Toolbar({})
+      Toolbar({
+        currentTool: this.currentTool,
+        onToolChange: (tool) => this.handleToolChange(tool)
+      })
+
+      // 工具选择面板
+      ToolPalette({
+        currentTool: this.currentTool,
+        onToolChange: (tool) => this.handleToolChange(tool)
+      })
 
       // 画板区域
       Stack() {
@@ -65,7 +81,7 @@ struct Editor {
           )
       }
       .layoutWeight(1)
-      .backgroundColor('#FFFFFF')
+      .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
 
       // 底部控制栏
       ControlPanel({
@@ -80,7 +96,7 @@ struct Editor {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFFFFF')
+    .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
   }
 
   // ========== 画板 Canvas ==========
@@ -178,5 +194,12 @@ struct Editor {
    */
   private resetView(): void {
     this.fitToScreen()
+  }
+
+  /**
+   * 处理工具切换
+   */
+  private handleToolChange(tool: string): void {
+    this.currentTool = tool
   }
 }
