@@ -1,4 +1,107 @@
 /**
+ * 图形类型
+ */
+export interface ShapeType {
+  POINT: string
+  LINE: string
+  RAY: string
+  CIRCLE: string
+  ARC: string
+  RECTANGLE: string
+  POLYGON: string
+  TEXT: string
+  ANGLE: string
+}
+
+/**
+ * 工具类型
+ */
+export interface ToolType {
+  SELECT: string
+  POINT: string
+  LINE: string
+  RAY: string
+  CIRCLE: string
+  ARC: string
+  RECTANGLE: string
+  POLYGON: string
+  TEXT: string
+  MEASURE: string
+  LABEL: string
+}
+
+/**
+ * 操作类型
+ */
+export interface ActionType {
+  CREATE: string
+  UPDATE: string
+  DELETE: string
+  SELECT: string
+  MOVE: string
+  RESIZE: string
+  ROTATE: string
+}
+
+/**
+ * 事件类型
+ */
+export interface EventType {
+  SHAPE_CREATE: string
+  SHAPE_UPDATE: string
+  SHAPE_DELETE: string
+  SHAPE_SELECT: string
+  TOOL_CHANGE: string
+  ZOOM_CHANGE: string
+  PAN_START: string
+  PAN_END: string
+}
+
+/**
+ * 存储键
+ */
+export interface StorageKey {
+  USER_SETTINGS: string
+  DRAWING_HISTORY: string
+  DRAWING_TEMPLATES: string
+  USER_PREFERENCES: string
+}
+
+/**
+ * 字体大小
+ */
+export interface FontSize {
+  SMALL: number
+  NORMAL: number
+  LARGE: number
+  X_LARGE: number
+  XX_LARGE: number
+}
+
+/**
+ * 边距
+ */
+export interface Padding {
+  SMALL: number
+  NORMAL: number
+  LARGE: number
+  X_LARGE: number
+  XX_LARGE: number
+}
+
+/**
+ * 圆角
+ */
+export interface BorderRadius {
+  SMALL: number
+  NORMAL: number
+  LARGE: number
+  X_LARGE: number
+  XX_LARGE: number
+  ROUND: number
+}
+
+/**
  * 应用常量定义
  */
 export class AppConstants {
@@ -32,7 +135,7 @@ export class AppConstants {
   static readonly ANIMATION_CURVE = 'ease-out'     // 动画曲线
 
   // ========== 图形类型 ==========
-  static readonly SHAPE_TYPE = {
+  static readonly SHAPE_TYPE: ShapeType = {
     POINT: 'point',
     LINE: 'line',
     RAY: 'ray',
@@ -42,10 +145,10 @@ export class AppConstants {
     POLYGON: 'polygon',
     TEXT: 'text',
     ANGLE: 'angle'
-  } as const
+  }
 
   // ========== 工具类型 ==========
-  static readonly TOOL_TYPE = {
+  static readonly TOOL_TYPE: ToolType = {
     SELECT: 'select',       // 选择
     POINT: 'point',         // 画点
     LINE: 'line',           // 画线
@@ -57,10 +160,10 @@ export class AppConstants {
     TEXT: 'text',           // 文字
     MEASURE: 'measure',     // 测量
     LABEL: 'label'          // 标签
-  } as const
+  }
 
   // ========== 操作类型 ==========
-  static readonly ACTION_TYPE = {
+  static readonly ACTION_TYPE: ActionType = {
     CREATE: 'create',
     UPDATE: 'update',
     DELETE: 'delete',
@@ -68,10 +171,10 @@ export class AppConstants {
     MOVE: 'move',
     RESIZE: 'resize',
     ROTATE: 'rotate'
-  } as const
+  }
 
   // ========== 事件类型 ==========
-  static readonly EVENT_TYPE = {
+  static readonly EVENT_TYPE: EventType = {
     SHAPE_CREATE: 'shape:created',
     SHAPE_UPDATE: 'shape:updated',
     SHAPE_DELETE: 'shape:deleted',
@@ -80,41 +183,41 @@ export class AppConstants {
     ZOOM_CHANGE: 'zoom:changed',
     PAN_START: 'pan:start',
     PAN_END: 'pan:end'
-  } as const
+  }
 
   // ========== 存储键 ==========
-  static readonly STORAGE_KEY = {
+  static readonly STORAGE_KEY: StorageKey = {
     USER_SETTINGS: 'user_settings',
     DRAWING_HISTORY: 'drawing_history',
     DRAWING_TEMPLATES: 'drawing_templates',
     USER_PREFERENCES: 'user_preferences'
-  } as const
+  }
 
   // ========== 字体大小 ==========
-  static readonly FONT_SIZE = {
+  static readonly FONT_SIZE: FontSize = {
     SMALL: 12,
     NORMAL: 14,
     LARGE: 16,
     X_LARGE: 18,
     XX_LARGE: 24
-  } as const
+  }
 
   // ========== 边距 ==========
-  static readonly PADDING = {
+  static readonly PADDING: Padding = {
     SMALL: 8,
     NORMAL: 12,
     LARGE: 16,
     X_LARGE: 24,
     XX_LARGE: 32
-  } as const
+  }
 
   // ========== 圆角 ==========
-  static readonly BORDER_RADIUS = {
+  static readonly BORDER_RADIUS: BorderRadius = {
     SMALL: 4,
     NORMAL: 8,
     LARGE: 12,
     X_LARGE: 16,
     XX_LARGE: 24,
     ROUND: 9999 // 圆角
-  } as const
+  }
 }

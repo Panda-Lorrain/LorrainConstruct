@@ -2,6 +2,26 @@ import { Coords } from '../types'
 import { AppConstants } from '../constants'
 
 /**
+ * 矩形类型
+ */
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/**
+ * 线段类型
+ */
+export interface LineSegment {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+/**
  * 几何计算工具类
  */
 export class Geometry {
@@ -89,7 +109,7 @@ export class Geometry {
    * @returns 是否在圆内
    */
   static isPointInCircle(point: Coords, center: Coords, radius: number): boolean {
-    const dist = this.distance(point, center)
+    const dist = Geometry.distance(point, center)
     return dist <= radius
   }
 
@@ -100,7 +120,7 @@ export class Geometry {
    * @param rect - 矩形（x, y 为左上角）
    * @returns 是否在矩形内
    */
-  static isPointInRect(point: Coords, rect: { x: number, y: number, width: number, height: number }): boolean {
+  static isPointInRect(point: Coords, rect: Rect): boolean {
     return point.x >= rect.x &&
            point.x <= rect.x + rect.width &&
            point.y >= rect.y &&
@@ -114,8 +134,8 @@ export class Geometry {
    * @param line2 - 直线2
    * @returns 交点，如果平行则返回 null
    */
-  static lineIntersection(line1: { x1: number, y1: number, x2: number, y2: number },
-                      line2: { x1: number, y1: number, x2: number, y2: number }): Coords | null {
+  static lineIntersection(line1: LineSegment,
+                      line2: LineSegment): Coords | null {
     const x1 = line1.x1, y1 = line1.y1
     const x2 = line1.x2, y2 = line1.y2
     const x3 = line2.x1, y3 = line2.y1
@@ -143,7 +163,7 @@ export class Geometry {
    * @param line - 直线（两点定义）
    * @returns 距离
    */
-  static pointToLine(point: Coords, line: { x1: number, y1: number, x2: number, y2: number }): number {
+  static pointToLine(point: Coords, line: LineSegment): number {
     const A = point.x - line.x1
     const B = point.y - line.y1
     const C = line.x2 - line.x1
@@ -153,7 +173,7 @@ export class Geometry {
     const lenSq = C * C + D * D
 
     if (lenSq === 0) {
-      return this.distance(point, { x: line.x1, y: line.y1 })
+      return Geometry.distance(point, { x: line.x1, y: line.y1 })
     }
 
     const param = dot / lenSq

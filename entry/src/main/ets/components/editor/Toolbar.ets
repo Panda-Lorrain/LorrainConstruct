@@ -27,7 +27,7 @@ export struct Toolbar {
         // 返回按钮
         Text('返回')
           .fontSize(14)
-          .fontColor(AppConstants.ColorConstants.GRAY_900)
+          .fontColor(ColorConstants.GRAY_900)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onBack) {
@@ -42,7 +42,7 @@ export struct Toolbar {
         // 工具标题
         Text('工具')
           .fontSize(14)
-          .fontColor(AppConstants.ColorConstants.GRAY_600)
+          .fontColor(ColorConstants.GRAY_600)
       }
       .width('100%')
       .height(48)

@@ -22,7 +22,7 @@ export struct ControlPanel {
       Row() {
         Text('显示网格')
           .fontSize(14)
-          .fontColor(AppConstants.ColorConstants.GRAY_600)
+          .fontColor(ColorConstants.GRAY_600)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             if (this.onGridToggle) {

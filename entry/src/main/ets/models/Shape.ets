@@ -4,7 +4,7 @@ import { Coords } from '../types'
 /**
  * 图形类型
  */
-export type ShapeType = 'select' | 'point' | 'line' | 'ray' | 'circle' | 'arc' | 'rectangle' | 'polygon' | 'text' | 'measure' | 'label'
+export type ShapeType = 'select' | 'point' | 'line' | 'ray' | 'circle' | 'arc' | 'rectangle' | 'polygon' | 'text' | 'measure' | 'label' | 'angle'
 
 /**
  * 图形基类接口
