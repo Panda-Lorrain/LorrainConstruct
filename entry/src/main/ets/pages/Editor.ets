@@ -12,9 +12,6 @@ import router from '@ohos.router'
  */
 
 // ========== 类型定义 ==========
-/**
- * 坐标类型
- */
 interface Coords {
   x: number
   y: number
@@ -58,27 +55,15 @@ struct Editor {
           // 缩放手势：双指捏合
           .gesture(
             PinchGesture({ fingers: 2 })
-              .onActionStart(() => {
-                // 缩放开始
-              })
               .onActionUpdate((event: PinchGestureEvent) => {
                 this.handleZoom(event.scale)
-              })
-              .onActionEnd(() => {
-                // 缩放结束
               })
           )
           // 拖拽手势：单指拖拽平移画板
           .gesture(
             PanGesture({ direction: PanDirection.All })
-              .onActionStart(() => {
-                // 拖拽开始
-              })
               .onActionUpdate((event: GestureEvent) => {
                 this.handlePan(event.offsetX, event.offsetY)
-              })
-              .onActionEnd(() => {
-                // 拖拽结束
               })
           )
       }
@@ -217,6 +202,22 @@ struct Editor {
   }
 
   /**
+   * 坐标转换：屏幕坐标 -> 画板坐标
+   * 思路：
+   * 1. 减去画布中心偏移
+   * 2. 除以缩放比例
+   * 3. 减去平移偏移
+   */
+  private toCanvasCoords(screenX: number, screenY: number): Coords {
+    const centerX = this.canvasWidth / 2
+    const centerY = this.canvasHeight / 2
+    return {
+      x: (screenX - centerX) / this.zoomScale - this.offsetX,
+      y: (screenY - centerY) / this.zoomScale - this.offsetY
+    }
+  }
+
+  /**
    * 处理缩放
    * 思路：根据缩放因子调整 zoomScale
    */
@@ -267,12 +268,10 @@ struct Editor {
 
       Blank()
 
-      // 工具组（预留位置，后续添加工具按钮）
+      // 工具组
       Text('工具')
         .fontSize(14)
         .fontColor('#5C5E5C')
-
-      Blank()
     }
     .width('100%')
     .height(48)
@@ -283,7 +282,7 @@ struct Editor {
 
   /**
    * 工具按钮组件
-   * 思路：统一的按钮样式，根据状态改变外观
+   * 思路：统一的按钮样式
    */
   @Builder ToolButton(label: string) {
     Text(label)
@@ -333,42 +332,6 @@ struct Editor {
       Row() {
         // 缩小
         this.ToolButton('-')
-        .onClick(() => {
-          this.changeZoom(0.8)
-        })
-
-        // 放大
-        this.ToolButton('+')
-        .onClick(() => {
-          this.changeZoom(1.2)
-        })
-
-        // 适应屏幕
-        this.ToolButton('适应')
-        .onClick(() => {
-          this.fitToScreen()
-        })
-      }
-
-      Blank()
-
-      // 重置视图按钮
-      Row() {
-        Text('重置视图')
-          .fontSize(14)
-          .fontColor('#5C5E5C')
-          .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-          .onClick(() => {
-            this.resetView()
-          })
-      }
-
-      Blank()
-
-      // 缩放控制按钮组
-      Row() {
-        // 缩小
-        this.ToolButton('-')
           .onClick(() => {
             this.changeZoom(0.8)
           })
@@ -385,22 +348,24 @@ struct Editor {
             this.fitToScreen()
           })
       }
+
+      Blank()
+
+      // 重置视图按钮
+      Row() {
+        Text('重置视图')
+          .fontSize(14)
+          .fontColor('#5C5E5C')
+          .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+          .onClick(() => {
+            this.resetView()
+          })
+      }
     }
     .width('100%')
     .height(48)
     .padding({ left: 16, right: 16 })
     .backgroundColor('#FFFFFF')
     .border({ width: { top: 1 }, color: '#F0F0F0' })
-  }
-
-  /**
-   * 重置视图
-   * 思路：将缩放和平移重置为初始值
-   */
-  private resetView(): void {
-    this.zoomScale = 1.0
-    this.offsetX = 0
-    this.offsetY = 0
-    this.render()
   }
 }
