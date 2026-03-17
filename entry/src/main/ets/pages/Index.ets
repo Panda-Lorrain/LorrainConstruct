@@ -1,3 +1,5 @@
+import router from '@ohos.router'
+
 @Entry
 @Component
 struct Index {
@@ -31,7 +33,9 @@ struct Index {
             .height(24)
             .margin({ left: 16 })
             .onClick(() => {
-              this.toggleDrawer()
+              router.pushUrl({
+                url: 'pages/Profile'
+              })
             })
 
           Blank()
