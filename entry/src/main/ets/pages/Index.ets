@@ -24,6 +24,7 @@ struct Index {
 
   // ========== 常量 ==========
   private toolboxHalfWidth: number = 30     // 半圆宽度
+  private toolboxWidth: number = 60        // 工具箱宽度
   private dockThreshold: number = 30     // 贴边阈值
   private screenHeight: number = display.getDefaultDisplaySync().height
   private screenWidth: number = display.getDefaultDisplaySync().width
