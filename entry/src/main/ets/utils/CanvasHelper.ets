@@ -1,3 +1,5 @@
+import { ColorConstants, AppConstants } from '../constants'
+
 /**
  * Canvas 辅助工具类
  */
@@ -28,8 +30,8 @@ export class CanvasHelper {
     const startX = (canvasWidth / 2 + offsetX * zoomScale) % step
     const startY = (canvasHeight / 2 + offsetY * zoomScale) % step
 
-    ctx.strokeStyle = '#E5E7EB'
-    ctx.lineWidth = 0.5
+    ctx.strokeStyle = ColorConstants.GRID
+    ctx.lineWidth = AppConstants.GRID_LINE_WIDTH
 
     // 绘制纵向网格线
     ctx.beginPath()
@@ -63,8 +65,8 @@ export class CanvasHelper {
     const centerX = canvasWidth / 2
     const centerY = canvasHeight / 2
 
-    ctx.strokeStyle = '#020204'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = ColorConstants.AXIS
+    ctx.lineWidth = AppConstants.AXIS_LINE_WIDTH
 
     // 绘制 X 轴
     ctx.beginPath()
@@ -79,7 +81,7 @@ export class CanvasHelper {
     ctx.stroke()
 
     // 绘制原点
-    ctx.fillStyle = '#020204'
+    ctx.fillStyle = ColorConstants.AXIS
     ctx.beginPath()
     ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI)
     ctx.fill()
@@ -97,7 +99,7 @@ export class CanvasHelper {
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
     canvasHeight: number,
-    bgColor: string = '#FFFFFF'
+    bgColor: string = ColorConstants.BG_PRIMARY
   ): void {
     ctx.clearRect(0, 0, canvasWidth, canvasHeight)
     ctx.fillStyle = bgColor

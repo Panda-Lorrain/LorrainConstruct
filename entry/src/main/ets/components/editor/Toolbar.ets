@@ -1,5 +1,5 @@
 import router from '@ohos.router'
-import { AppConstants } from '../../constants'
+import { AppConstants, ColorConstants } from '../../constants'
 
 /**
  * 编辑器工具栏组件
@@ -47,8 +47,8 @@ export struct Toolbar {
       .width('100%')
       .height(48)
       .padding({ left: 12, right: 12 })
-      .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
-      .border({ width: { bottom: 1 }, color: AppConstants.ColorConstants.BORDER })
+      .backgroundColor(ColorConstants.BG_PRIMARY)
+      .border({ width: { bottom: 1 }, color: ColorConstants.BORDER })
     }
     .width('100%')
   }

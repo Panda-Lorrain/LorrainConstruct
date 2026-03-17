@@ -17,7 +17,7 @@ import { ControlPanel } from '../components/editor/ControlPanel'
 import { ToolPalette } from '../components/editor/ToolPalette'
 import { CanvasHelper } from '../utils/CanvasHelper'
 import { Coordinate } from '../utils/Coordinate'
-import { AppConstants } from '../constants'
+import { AppConstants, ColorConstants } from '../constants'
 
 @Entry
 @Component
@@ -81,7 +81,7 @@ struct Editor {
           )
       }
       .layoutWeight(1)
-      .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
+      .backgroundColor(ColorConstants.BG_PRIMARY)
 
       // 底部控制栏
       ControlPanel({
@@ -96,7 +96,7 @@ struct Editor {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(AppConstants.ColorConstants.BG_PRIMARY)
+    .backgroundColor(ColorConstants.BG_PRIMARY)
   }
 
   // ========== 画板 Canvas ==========
@@ -109,7 +109,8 @@ struct Editor {
     CanvasHelper.clearAndFillBackground(
       this.canvasContext,
       this.canvasWidth,
-      this.canvasHeight
+      this.canvasHeight,
+      ColorConstants.BG_PRIMARY
     )
   }
 

@@ -1,4 +1,4 @@
-import { AppConstants } from '../../constants'
+import { AppConstants, ColorConstants } from '../../constants'
 
 /**
  * 工具面板组件
@@ -42,12 +42,12 @@ export struct ToolPalette {
       // 图标
       Text(icon)
         .fontSize(16)
-        .fontColor(isSelected ? AppConstants.ColorConstants.PRIMARY : AppConstants.ColorConstants.GRAY_600)
+        .fontColor(isSelected ? ColorConstants.PRIMARY : ColorConstants.GRAY_600)
 
       // 标签
       Text(label)
         .fontSize(12)
-        .fontColor(isSelected ? AppConstants.ColorConstants.PRIMARY : AppConstants.ColorConstants.GRAY_600)
+        .fontColor(isSelected ? ColorConstants.PRIMARY : ColorConstants.GRAY_600)
         .margin({ left: 4 })
     }
     .width(60)
@@ -56,7 +56,7 @@ export struct ToolPalette {
     .backgroundColor(isSelected ? '#E8F0FE' : 'transparent')
     .border({
       width: 1,
-      color: isSelected ? AppConstants.ColorConstants.PRIMARY : AppConstants.ColorConstants.BORDER
+      color: isSelected ? ColorConstants.PRIMARY : ColorConstants.BORDER
     })
     .borderRadius(8)
     .padding({ left: 8, right: 8 })

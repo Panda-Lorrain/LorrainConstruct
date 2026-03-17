@@ -1,4 +1,4 @@
-import { AppConstants } from '../constants'
+import { AppConstants, ColorConstants } from '../constants'
 import { Coords } from '../types'
 
 /**
@@ -155,7 +155,7 @@ export class ShapeFactory {
       visible: true,
       locked: false,
       selected: false,
-      color: AppConstants.ColorConstants.SHAPE_DEFAULT,
+      color: ColorConstants.SHAPE_DEFAULT,
       lineWidth: AppConstants.LINE_WIDTH,
       opacity: 1,
       zIndex: 0,
@@ -183,7 +183,7 @@ export class ShapeFactory {
       visible: true,
       locked: false,
       selected: false,
-      color: AppConstants.ColorConstants.SHAPE_DEFAULT,
+      color: ColorConstants.SHAPE_DEFAULT,
       lineWidth: AppConstants.LINE_WIDTH,
       opacity: 1,
       zIndex: 0,
@@ -208,7 +208,7 @@ export class ShapeFactory {
       visible: true,
       locked: false,
       selected: false,
-      color: AppConstants.ColorConstants.SHAPE_DEFAULT,
+      color: ColorConstants.SHAPE_DEFAULT,
       lineWidth: AppConstants.LINE_WIDTH,
       opacity: 1,
       zIndex: 0,
@@ -234,7 +234,7 @@ export class ShapeFactory {
       visible: true,
       locked: false,
       selected: false,
-      color: AppConstants.ColorConstants.SHAPE_DEFAULT,
+      color: ColorConstants.SHAPE_DEFAULT,
       lineWidth: AppConstants.LINE_WIDTH,
       opacity: 1,
       zIndex: 0,
