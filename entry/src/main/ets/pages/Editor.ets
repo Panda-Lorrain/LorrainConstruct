@@ -18,6 +18,7 @@ import { ToolPalette } from '../components/editor/ToolPalette'
 import { CanvasHelper } from '../utils/CanvasHelper'
 import { Coordinate } from '../utils/Coordinate'
 import { AppConstants, ColorConstants } from '../constants'
+import { Shape } from '../models'
 
 @Entry
 @Component
@@ -31,7 +32,7 @@ struct Editor {
   @State showGrid: boolean = true        // 是否显示网格
   @State gridSize: number = 20            // 网格间距
   @State currentTool: string = 'select'  // 当前选中的工具
-  @State shapes: any[] = []              // 图形列表（临时）
+  @State shapes: Shape[] = []             // 图形列表（临时）
 
   // ========== 画板尺寸 ==========
   private canvasWidth: number = 0
