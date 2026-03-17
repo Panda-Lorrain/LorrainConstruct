@@ -9,6 +9,15 @@
  * 4. 基本缩放和平移
  */
 
+// ========== 类型定义 ==========
+/**
+ * 坐标类型
+ */
+interface Coords {
+  x: number
+  y: number
+}
+
 @Entry
 @Component
 struct Editor {
@@ -170,7 +179,7 @@ struct Editor {
    * 2. 应用缩放
    * 3. 加上画布中心偏移
    */
-  private toScreenCoords(canvasX: number, canvasY: number): { x: number, y: number } {
+  private toScreenCoords(canvasX: number, canvasY: number): Coords {
     const centerX = this.canvasWidth / 2
     const centerY = this.canvasHeight / 2
     return {
@@ -186,7 +195,7 @@ struct Editor {
    * 2. 除以缩放比例
    * 3. 减去平移偏移
    */
-  private toCanvasCoords(screenX: number, screenY: number): { x: number, y: number } {
+  private toCanvasCoords(screenX: number, screenY: number): Coords {
     const centerX = this.canvasWidth / 2
     const centerY = this.canvasHeight / 2
     return {
