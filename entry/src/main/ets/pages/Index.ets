@@ -6,27 +6,11 @@ struct Index {
   @State pageTitle: string = ''
   @State inputText: string = ''
   @State chatMessages: ChatMessage[] = []
-  @State isDrawerOpen: boolean = false
-  @State drawerOffset: number = 0
-  private drawerWidth: number = 280
 
   build() {
     Stack({ alignContent: Alignment.Bottom }) {
-      // 遮罩层（侧边栏打开时显示）
-      if (this.isDrawerOpen) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .backgroundColor('rgba(0, 0, 0, 0.4)')
-          .zIndex(10)
-          .onClick(() => {
-            this.closeDrawer()
-          })
-      }
-
-      // 主内容区域（带偏移）
+      // ========== 顶部栏 ==========
       Column() {
-        // 顶部区域
         Row() {
           Image($r('app.media.ic_list'))
             .width(24)
@@ -54,60 +38,46 @@ struct Index {
         }
         .width('100%')
         .height(56)
-        .backgroundColor('#FFFFFF')
-
-        // 聊天消息区域
-        Scroll() {
-          Column() {
-            // 聊天消息列表
-            ForEach(this.chatMessages, (message: ChatMessage) => {
-              this.ChatItem(message)
-            })
-          }
-          .width('100%')
-        }
-        .layoutWeight(1)
-        .width('100%')
-        .scrollBar(BarState.Auto)
-        .backgroundColor('#FFFFFF')
-        .padding({ bottom: 120 })
+        .backgroundColor(Color.White)
       }
       .width('100%')
-      .height('100%')
-      .backgroundColor('#FFFFFF')
-      .offset({ x: this.drawerOffset })
-      .zIndex(5)
-      .gesture(
-        PanGesture({ direction: PanDirection.Horizontal })
-          .onActionStart(() => {
-            // 可以在这里添加开始滑动的逻辑
-          })
-          .onActionUpdate((event: GestureEvent) => {
-            if (event.offsetX > 0 && !this.isDrawerOpen) {
-              // 向右滑动打开侧边栏
-              this.drawerOffset = Math.min(event.offsetX, this.drawerWidth)
-            } else if (event.offsetX < 0 && this.isDrawerOpen) {
-              // 向左滑动关闭侧边栏
-              this.drawerOffset = Math.max(this.drawerWidth + event.offsetX, 0)
-            }
-          })
-          .onActionEnd(() => {
-            // 滑动结束，判断是否完全打开或关闭
-            if (this.drawerOffset > this.drawerWidth / 2) {
-              this.openDrawer()
-            } else {
-              this.closeDrawer()
-            }
-          })
-      )
+      .position({ x: 0, y: 0 })
 
-      // 底部圆角矩形输入区域
+      // ========== 中间聊天消息区域 ==========
+      Scroll() {
+        Column() {
+          ForEach(this.chatMessages, (message: ChatMessage) => {
+            this.ChatItem(message)
+          })
+        }
+        .width('100%')
+      }
+      .width('100%')
+      .padding({ top: 70, bottom: 80 })
+      .scrollBar(BarState.Auto)
+      .backgroundColor(Color.White)
+
+      // ========== 右侧悬浮圆角矩形 ==========
+      Column()
+        .width(60)
+        .height(180)
+        .backgroundColor('#FFFFFF')
+        .borderRadius(16)
+        .shadow({
+          radius: 12,
+          color: '#1A000000',
+          offsetX: -2,
+          offsetY: 2
+        })
+        .position({ x: '100%', y: 80 })
+        .translate({ x: -76, y: 0 })
+
+      // ========== 底部栏 ==========
       Row() {
-        // 输入框
-        TextInput({ placeholder: '', text: this.inputText })
+        TextInput({ placeholder: '输入消息...', text: this.inputText })
           .layoutWeight(1)
           .height(40)
-          .backgroundColor('#F5F5F5')
+          .backgroundColor('#FFFFFF')
           .borderRadius(20)
           .border({ width: 0 })
           .padding({ left: 16, right: 16 })
@@ -117,138 +87,53 @@ struct Index {
             this.inputText = value
           })
 
-        // 图片上传按钮
         Image($r('app.media.ic_add'))
           .width(24)
           .height(24)
           .margin({ left: 12, right: 12 })
           .onClick(() => {
-            // TODO: 实现图片上传功能
+            // TODO: 图片上传
           })
 
-        // 语音输入按钮 / 发送按钮
         if (this.inputText.trim().length > 0) {
-          // 发送按钮
-          Button()
-            .width(40)
-            .height(40)
-            .borderRadius(20)
+          Button('发送')
+            .fontSize(14)
+            .height(36)
+            .padding({ left: 16, right: 16 })
+            .borderRadius(18)
             .backgroundColor('#020204')
             .margin({ right: 16 })
             .onClick(() => {
               this.sendMessage()
             })
         } else {
-          // 语音输入按钮
           Image($r('app.media.ic_voice'))
             .width(24)
             .height(24)
-            .margin({ left: 12, right: 16 })
+            .margin({ right: 16 })
             .onClick(() => {
-              // TODO: 实现语音输入功能
+              // TODO: 语音输入
             })
         }
       }
       .width('90%')
       .height(64)
-      .backgroundColor('#FFFFFF')
+      .backgroundColor(Color.White)
       .borderRadius(28)
       .shadow({
         radius: 16,
         color: '#1A000000',
-        offsetX: 4,
+        offsetX: 0,
         offsetY: 4
       })
-      .margin({ bottom: 6 })
-      .offset({ x: this.drawerOffset })
-      .zIndex(5)
-
-      // 侧边栏
-      Column() {
-        this.SidebarContent()
-      }
-      .width(this.drawerWidth)
-      .height('100%')
-      .backgroundColor('#FFFFFF')
-      .position({ x: 0, y: 0 })
-      .zIndex(1)
+      .margin({ bottom: 8 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFFFFF')
+    .backgroundColor(Color.White)
   }
 
-  // 侧边栏内容
-  @Builder SidebarContent() {
-    Column() {
-      // 侧边栏头部
-      Row() {
-        Text('菜单')
-          .fontSize(20)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#020204')
-      }
-      .width('100%')
-      .height(56)
-      .padding({ left: 24, top: 8, bottom: 8 })
-      .backgroundColor('#FFFFFF')
-
-      Divider()
-        .color('#F0F0F0')
-
-      // 侧边栏菜单项
-      Column() {
-        this.SidebarItem('新建对话')
-        this.SidebarItem('历史记录')
-        this.SidebarItem('设置')
-        this.SidebarItem('关于')
-      }
-      .width('100%')
-
-      Blank()
-    }
-    .width('100%')
-    .height('100%')
-  }
-
-  // 侧边栏菜单项
-  @Builder SidebarItem(text: string) {
-    Row() {
-      Text(text)
-        .fontSize(16)
-        .fontColor('#020204')
-    }
-    .width('100%')
-    .height(48)
-    .padding({ left: 24, right: 24 })
-    .onClick(() => {
-      this.closeDrawer()
-      // TODO: 处理菜单项点击
-    })
-  }
-
-  // 打开侧边栏
-  openDrawer() {
-    this.isDrawerOpen = true
-    this.drawerOffset = this.drawerWidth
-  }
-
-  // 关闭侧边栏
-  closeDrawer() {
-    this.isDrawerOpen = false
-    this.drawerOffset = 0
-  }
-
-  // 切换侧边栏
-  toggleDrawer() {
-    if (this.isDrawerOpen) {
-      this.closeDrawer()
-    } else {
-      this.openDrawer()
-    }
-  }
-
-  // 聊天消息项
+  // ========== 聊天消息项 ==========
   @Builder ChatItem(message: ChatMessage) {
     Row() {
       if (message.isUser) {
@@ -260,10 +145,10 @@ struct Index {
       }
     }
     .width('100%')
-    .padding({ top: 12, bottom: 12 })
+    .padding({ top: 12, bottom: 12, left: 16, right: 90 })
   }
 
-  // 消息气泡
+  // ========== 消息气泡 ==========
   @Builder MessageBubble(content: string, isUser: boolean) {
     Text(content)
       .fontSize(15)
@@ -271,17 +156,15 @@ struct Index {
       .fontColor(isUser ? '#FFFFFF' : '#020204')
       .padding(16)
       .borderRadius(16)
-      .backgroundColor(isUser ? '#020204' : '#F5F5F5')
-
+      .backgroundColor(isUser ? '#020204' : '#FFFFFF')
   }
 
-  // 发送消息
+  // ========== 发送消息 ==========
   sendMessage() {
     if (this.inputText.trim().length === 0) {
       return
     }
 
-    // 添加用户消息
     this.chatMessages.push({
       id: this.chatMessages.length,
       content: this.inputText,
@@ -289,7 +172,6 @@ struct Index {
       timestamp: new Date().getTime()
     })
 
-    // 清空输入框
     this.inputText = ''
   }
 }
