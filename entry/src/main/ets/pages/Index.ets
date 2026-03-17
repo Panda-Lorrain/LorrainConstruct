@@ -1,4 +1,8 @@
 import router from '@ohos.router'
+import display from '@ohos.display'
+
+// 贴边方向类型
+type DockEdge = 'left' | 'right' | 'none'
 
 @Entry
 @Component
@@ -6,6 +10,20 @@ struct Index {
   @State pageTitle: string = ''
   @State inputText: string = ''
   @State chatMessages: ChatMessage[] = []
+
+  // ========== 悬浮工具箱状态 ==========
+  @State toolboxX: number = 300          // 工具箱 X 坐标
+  @State toolboxY: number = 80           // 工具箱 Y 坐标
+  @State dockedEdge: DockEdge = 'none' // 贴边方向
+  @State isDocked: boolean = false      // 是否贴边
+  @State isExpanded: boolean = false    // 是否展开
+
+  // ========== 常量 ==========
+  private toolboxWidth: number = 60       // 工具箱宽度
+  private toolboxHalfWidth: number = 30     // 半圆宽度
+  private dockThreshold: number = 50     // 贴边阈值
+  private screenHeight: number = display.getDefaultDisplaySync().height
+  private screenWidth: number = display.getDefaultDisplaySync().width
 
   build() {
     Stack({ alignContent: Alignment.Bottom }) {
@@ -59,18 +77,47 @@ struct Index {
 
       // ========== 右侧悬浮圆角矩形 ==========
       Column()
-        .width(60)
+        .width(this.isDocked && !this.isExpanded ? this.toolboxHalfWidth : this.toolboxWidth)
         .height(180)
         .backgroundColor('#FFFFFF')
-        .borderRadius(16)
+        .borderRadius({
+          topLeft: this.isDocked && this.dockedEdge === 'left' && !this.isExpanded ? 9999 : 16,
+          topRight: this.isDocked && this.dockedEdge === 'right' && !this.isExpanded ? 9999 : 16,
+          bottomLeft: this.isDocked && this.dockedEdge === 'left' && !this.isExpanded ? 9999 : 16,
+          bottomRight: this.isDocked && this.dockedEdge === 'right' && !this.isExpanded ? 9999 : 16
+        })
         .shadow({
           radius: 12,
           color: '#1A000000',
           offsetX: -2,
           offsetY: 2
         })
-        .position({ x: '100%', y: 80 })
-        .translate({ x: -76, y: 0 })
+        .position({ x: this.toolboxX, y: this.toolboxY })
+        .gesture(
+          PanGesture()
+            .onActionUpdate((event: GestureEvent) => {
+              // 更新位置
+              this.toolboxX += event.offsetX
+              this.toolboxY += event.offsetY
+
+              // 限制 Y 在屏幕范围内
+              this.toolboxY = Math.max(0, Math.min(this.toolboxY, this.screenHeight - 180))
+            })
+            .onActionEnd(() => {
+              // 松手，判定是否贴边
+              this.checkDocking()
+            })
+        )
+        .onClick(() => {
+          // 点击切换展开/收起
+          if (this.isDocked) {
+            if (this.isExpanded) {
+              this.collapseToolbox()
+            } else {
+              this.expandToolbox()
+            }
+          }
+        })
 
       // ========== 底部栏 ==========
       Row() {
@@ -173,6 +220,50 @@ struct Index {
     })
 
     this.inputText = ''
+  }
+
+  // ========== 贴边判定 ==========
+  checkDocking() {
+    // 判定是否贴左边
+    if (this.toolboxX <= this.dockThreshold) {
+      this.dockedEdge = 'left'
+      this.isDocked = true
+      this.isExpanded = false
+      this.toolboxX = -this.toolboxHalfWidth  // 只显示右半圆
+    }
+    // 判定是否贴右边
+    else if (this.toolboxX >= this.screenWidth - this.toolboxWidth - this.dockThreshold) {
+      this.dockedEdge = 'right'
+      this.isDocked = true
+      this.isExpanded = false
+      this.toolboxX = this.screenWidth - this.toolboxHalfWidth  // 只显示左半圆
+    }
+    // 不贴边
+    else {
+      this.dockedEdge = 'none'
+      this.isDocked = false
+      this.isExpanded = true
+    }
+  }
+
+  // ========== 展开工具箱 ==========
+  expandToolbox() {
+    this.isExpanded = true
+    if (this.dockedEdge === 'left') {
+      this.toolboxX = 0
+    } else if (this.dockedEdge === 'right') {
+      this.toolboxX = this.screenWidth - this.toolboxWidth
+    }
+  }
+
+  // ========== 收起工具箱 ==========
+  collapseToolbox() {
+    this.isExpanded = false
+    if (this.dockedEdge === 'left') {
+      this.toolboxX = -this.toolboxHalfWidth
+    } else if (this.dockedEdge === 'right') {
+      this.toolboxX = this.screenWidth - this.toolboxHalfWidth
+    }
   }
 }
 
