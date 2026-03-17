@@ -32,7 +32,7 @@ export interface Shape {
  * 点图形
  */
 export interface PointShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.POINT
+  type: 'point'
   x: number              // X 坐标
   y: number              // Y 坐标
   radius: number         // 显示半径
@@ -44,7 +44,7 @@ export interface PointShape extends Shape {
  * 线段图形
  */
 export interface LineShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.LINE
+  type: 'line'
   x1: number            // 起点 X
   y1: number            // 起点 Y
   x2: number            // 终点 X
@@ -58,7 +58,7 @@ export interface LineShape extends Shape {
  * 射线图形
  */
 export interface RayShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.RAY
+  type: 'ray'
   x1: number            // 起点 X
   y1: number            // 起点 Y
   x2: number            // 方向点 X
@@ -70,7 +70,7 @@ export interface RayShape extends Shape {
  * 圆图形
  */
 export interface CircleShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.CIRCLE
+  type: 'circle'
   cx: number            // 圆心 X
   cy: number            // 圆心 Y
   radius: number        // 半径
@@ -83,7 +83,7 @@ export interface CircleShape extends Shape {
  * 弧图形
  */
 export interface ArcShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.ARC
+  type: 'arc'
   cx: number            // 圆心 X
   cy: number            // 圆心 Y
   radius: number        // 半径
@@ -96,7 +96,7 @@ export interface ArcShape extends Shape {
  * 矩形图形
  */
 export interface RectangleShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.RECTANGLE
+  type: 'rectangle'
   x: number            // 左上角 X
   y: number            // 左上角 Y
   width: number        // 宽度
@@ -109,7 +109,7 @@ export interface RectangleShape extends Shape {
  * 多边形图形
  */
 export interface PolygonShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.POLYGON
+  type: 'polygon'
   points: Coords[]     // 顶点数组
   closed: boolean      // 是否闭合
   label?: string       // 多边形标签
@@ -120,7 +120,7 @@ export interface PolygonShape extends Shape {
  * 文字图形
  */
 export interface TextShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.TEXT
+  type: 'text'
   content: string      // 文字内容
   x: number            // X 坐标
   y: number            // Y 坐标
@@ -133,7 +133,7 @@ export interface TextShape extends Shape {
  * 角度标记
  */
 export interface AngleShape extends Shape {
-  type: typeof AppConstants.TOOL_TYPE.ANGLE
+  type: 'angle'
   vertex: Coords       // 顶点
   side1: Coords        // 边1 方向点
   side2: Coords        // 边2 方向点
@@ -151,7 +151,7 @@ export class ShapeFactory {
   static createPoint(x: number, y: number, label?: string): PointShape {
     return {
       id: `shape_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      type: AppConstants.TOOL_TYPE.POINT,
+      type: 'point',
       visible: true,
       locked: false,
       selected: false,
@@ -179,7 +179,7 @@ export class ShapeFactory {
 
     return {
       id,
-      type: AppConstants.TOOL_TYPE.LINE,
+      type: 'line',
       visible: true,
       locked: false,
       selected: false,
@@ -204,7 +204,7 @@ export class ShapeFactory {
 
     return {
       id,
-      type: AppConstants.TOOL_TYPE.CIRCLE,
+      type: 'circle',
       visible: true,
       locked: false,
       selected: false,
@@ -230,7 +230,7 @@ export class ShapeFactory {
 
     return {
       id,
-      type: AppConstants.TOOL_TYPE.RECTANGLE,
+      type: 'rectangle',
       visible: true,
       locked: false,
       selected: false,
