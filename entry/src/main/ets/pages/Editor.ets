@@ -296,10 +296,29 @@ struct Editor {
   @Builder ControlPanel() {
     Row() {
       // 网格开关
-      this.ControlItem('显示网格', this.showGrid, () => {
-        this.showGrid = !this.showGrid
-        this.render()
-      })
+      Row() {
+        Text('显示网格')
+          .fontSize(14)
+          .fontColor('#5C5E5C')
+          .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+          .onClick(() => {
+            this.showGrid = !this.showGrid
+            this.render()
+          })
+
+        // 网格状态指示
+        if (this.showGrid) {
+          Circle()
+            .width(8)
+            .height(8)
+            .fill('#2825E8')
+        } else {
+          Circle()
+            .width(8)
+            .height(8)
+            .fill('#F0F0F0')
+        }
+      }
 
       Blank()
 
@@ -334,9 +353,38 @@ struct Editor {
       Blank()
 
       // 重置视图按钮
-      this.ControlItem('重置视图', false, () => {
-        this.resetView()
-      })
+      Row() {
+        Text('重置视图')
+          .fontSize(14)
+          .fontColor('#5C5E5C')
+          .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+          .onClick(() => {
+            this.resetView()
+          })
+      }
+
+      Blank()
+
+      // 缩放控制按钮组
+      Row() {
+        // 缩小
+        this.ToolButton('-')
+          .onClick(() => {
+            this.changeZoom(0.8)
+          })
+
+        // 放大
+        this.ToolButton('+')
+          .onClick(() => {
+            this.changeZoom(1.2)
+          })
+
+        // 适应屏幕
+        this.ToolButton('适应')
+          .onClick(() => {
+            this.fitToScreen()
+          })
+      }
     }
     .width('100%')
     .height(48)
