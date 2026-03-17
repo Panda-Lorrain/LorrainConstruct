@@ -7,6 +7,7 @@
  * 2. 网格绘制
  * 3. 坐标轴显示
  * 4. 基本缩放和平移
+ *
  */
 
 // ========== 类型定义 ==========
@@ -53,6 +54,32 @@ struct Editor {
             this.canvasHeight = area.height as number
             this.render()
           })
+          // 缩放手势：双指捏合
+          .gesture(
+            PinchGesture({ fingers: 2 })
+              .onActionStart(() => {
+                // 可以在这里添加开始缩放的逻辑
+              })
+              .onActionUpdate((event: PinchGestureEvent) => {
+                this.handleZoom(event.scale)
+              })
+              .onActionEnd(() => {
+                // 可以在这里添加缩放结束的处理
+              })
+          )
+          // 拖拽手势：单指拖拽平移画板
+          .gesture(
+            PanGesture({ direction: PanDirection.All })
+              .onActionStart(() => {
+                // 可以在这里添加开始拖拽的逻辑
+              })
+              .onActionUpdate((event: GestureEvent) => {
+                this.handlePan(event.offsetX, event.offsetY)
+              })
+              .onActionEnd(() => {
+                // 可以在这里添加拖拽结束的处理
+              })
+          )
       }
       .layoutWeight(1)
       .backgroundColor('#FFFFFF')
