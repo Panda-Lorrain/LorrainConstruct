@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GeoGebra 画板</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1a2e;
+    }
+    #ggb-element {
+      width: 100%;
+      height: 100%;
+    }
+    .loading {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #4ecca3;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      text-align: center;
+    }
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #2a2a4e;
+      border-top-color: #4ecca3;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="ggb-element">
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      <div>加载画板中...</div>
+    </div>
+  </div>
+
+  <!-- GeoGebra 部署脚本 -->
+  <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+  <script>
+    // GeoGebra 配置
+    const ggbParams = {
+      "appName": "classic",
+      "width": window.innerWidth,
+      "height": window.innerHeight,
+      "showToolBar": true,
+      "showAlgebraInput": true,
+      "showMenuBar": false,
+      "enableRightClick": true,
+      "enableShiftDragZoom": true,
+      "showResetIcon": true,
+      "language": "zh",
+      "showZoomButtons": true,
+      "capturingThreshold": null,
+      "enableFileFeatures": false,
+      "appletOnLoad": function(api) {
+        initApplet(api);
+      }
+    };
+
+    // 创建 GeoGebra 实例
+    const ggbApplet = new GGBApplet(ggbParams, true);
+
+    // 注入到页面
+    window.onload = function() {
+      ggbApplet.inject('ggb-element');
+    };
+
+    // 初始化 Applet
+    function initApplet(api) {
+      // 移除加载提示
+      const loading = document.querySelector('.loading');
+      if (loading) {
+        loading.style.display = 'none';
+      }
+
+      // 通知原生层就绪
+      if (window.nativeBridge && window.nativeBridge.onReady) {
+        window.nativeBridge.onReady();
+      }
+
+      // 监听图形变化
+      api.registerAddListener(function(objName) {
+        notifyGeometryChange(api);
+      });
+
+      api.registerRemoveListener(function(objName) {
+        notifyGeometryChange(api);
+      });
+
+      api.registerUpdateListener(function(objName) {
+        notifyGeometryChange(api);
+      });
+
+      api.registerRenameListener(function(oldName, newName) {
+        notifyGeometryChange(api);
+      });
+
+      console.log('GeoGebra 初始化完成');
+    }
+
+    // 通知原生层图形变化
+    function notifyGeometryChange(api) {
+      if (window.nativeBridge && window.nativeBridge.onGeometryChange) {
+        try {
+          const data = getGeometryData(api);
+          window.nativeBridge.onGeometryChange(JSON.stringify(data));
+        } catch (e) {
+          console.error('通知图形变化失败:', e);
+        }
+      }
+    }
+
+    // 获取几何数据
+    function getGeometryData(api) {
+      const objNames = api.getAllObjectNames();
+      const objects = {};
+
+      objNames.forEach(function(name) {
+        const type = api.getObjectType(name);
+        const obj = {
+          name: name,
+          type: type,
+          visible: api.getVisible(name),
+          color: api.getColor(name)
+        };
+
+        // 根据类型获取具体数据
+        switch (type) {
+          case 'point':
+            obj.coords = api.getCoords(name);
+            break;
+          case 'line':
+          case 'segment':
+            obj.startPoint = api.getStartPoint(name, 0);
+            obj.endPoint = api.getStartPoint(name, 1);
+            break;
+          case 'circle':
+            obj.center = api.getCenter(name);
+            obj.radius = api.getValue(name);
+            break;
+          case 'polygon':
+            obj.vertices = api.getVertices(name);
+            break;
+        }
+
+        objects[name] = obj;
+      });
+
+      return {
+        timestamp: Date.now(),
+        objects: objects
+      };
+    }
+
+    // ========== 供原生调用的方法 ==========
+
+    // 执行 GeoGebra 命令
+    function evalCommand(cmd) {
+      try {
+        return ggbApplet.evalCommand(cmd);
+      } catch (e) {
+        console.error('执行命令失败:', cmd, e);
+        return false;
+      }
+    }
+
+    // 批量执行命令
+    function evalCommands(cmds) {
+      cmds.forEach(function(cmd) {
+        evalCommand(cmd);
+      });
+    }
+
+    // 获取 Base64 数据
+    function getBase64() {
+      return ggbApplet.getBase64();
+    }
+
+    // 设置 Base64 数据
+    function setBase64(base64) {
+      return ggbApplet.setBase64(base64);
+    }
+
+    // 清空画板
+    function refresh() {
+      return ggbApplet.refresh();
+    }
+
+    // 设置工具模式
+    function setMode(mode) {
+      return ggbApplet.setMode(parseInt(mode));
+    }
+
+    // 导出 PNG
+    function exportPNG() {
+      return ggbApplet.getPNGBase64(1);
+    }
+
+    // 窗口大小变化时调整
+    window.addEventListener('resize', function() {
+      if (ggbApplet && ggbApplet.setSize) {
+        ggbApplet.setSize(window.innerWidth, window.innerHeight);
+      }
+    });
+  </script>
+</body>
+</html>

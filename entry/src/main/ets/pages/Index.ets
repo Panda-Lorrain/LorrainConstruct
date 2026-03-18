@@ -1,303 +1,282 @@
-import router from '@ohos.router'
+/**
+ * 主页面 - 聊天 + 几何画板
+ */
+
+import { ChatMessage, createUserMessage, createAIMessage } from '../models/ChatMessage'
+import { GGBCommandBuilder } from '../models/GeometryShape'
+import { ChatInput } from '../components/chat/ChatInput'
+import { ChatMessageBubble } from '../components/chat/ChatMessage'
+import { GeoGebraWeb } from '../components/geometry/GeoGebraWeb'
+import { ToolPanel, GeometryTool } from '../components/geometry/ToolPanel'
+import { AIService } from '../services/AIService'
+import { FileService } from '../services/FileService'
+
+/**
+ * 视图模式
+ */
+type ViewMode = 'chat' | 'geometry' | 'split'
 
 @Entry
 @Component
 struct Index {
-  @State pageTitle: string = ''
-  @State inputText: string = ''
+  // ========== 聊天状态 ==========
   @State chatMessages: ChatMessage[] = []
+  @State inputText: string = ''
+  @State isAILoading: boolean = false
+
+  // ========== 几何画板状态 ==========
+  @State currentTool: GeometryTool = 'select'
+  @State isGeoGebraReady: boolean = false
+
+  // ========== 视图状态 ==========
+  @State viewMode: ViewMode = 'split'
   @State isDrawerOpen: boolean = false
-  @State drawerOffset: number = 0
-  private drawerWidth: number = 280
+
+  // ========== GeoGebra 组件引用 ==========
+  private geoGebraRef: GeoGebraWeb | null = null
+  private scroller: Scroller = new Scroller()
 
   build() {
     Stack({ alignContent: Alignment.Bottom }) {
-      // 遮罩层（侧边栏打开时显示）
-      if (this.isDrawerOpen) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .backgroundColor('rgba(0, 0, 0, 0.4)')
-          .zIndex(10)
-          .onClick(() => {
-            this.closeDrawer()
-          })
-      }
-
-      // 主内容区域（带偏移）
       Column() {
-        // 顶部区域
-        Row() {
-          Image($r('app.media.ic_list'))
-            .width(24)
-            .height(24)
-            .margin({ left: 16 })
-            .onClick(() => {
-              router.pushUrl({
-                url: 'pages/Profile'
-              })
-            })
+        // 顶部栏
+        this.Header()
 
-          Blank()
+        // 主内容区域
+        if (this.viewMode === 'split') {
+          // 分屏模式
+          Row() {
+            // 左侧：聊天区域
+            this.ChatArea()
 
-          Text(this.pageTitle)
-            .fontSize(18)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#020204')
-
-          Blank()
-
-          Image($r('app.media.ic_add'))
-            .width(24)
-            .height(24)
-            .margin({ right: 16 })
-        }
-        .width('100%')
-        .height(56)
-        .backgroundColor('#FFFFFF')
-
-        // 聊天消息区域
-        Scroll() {
-          Column() {
-            // 聊天消息列表
-            ForEach(this.chatMessages, (message: ChatMessage) => {
-              this.ChatItem(message)
-            })
+            // 右侧：几何画板
+            this.GeometryArea()
           }
-          .width('100%')
+          .layoutWeight(1)
+        } else if (this.viewMode === 'chat') {
+          // 纯聊天模式
+          this.ChatArea()
+            .layoutWeight(1)
+        } else {
+          // 纯几何模式
+          this.GeometryArea()
+            .layoutWeight(1)
         }
-        .layoutWeight(1)
-        .width('100%')
-        .scrollBar(BarState.Auto)
-        .backgroundColor('#FFFFFF')
-        .padding({ bottom: 120 })
       }
       .width('100%')
       .height('100%')
-      .backgroundColor(Color.Pink)
-      .offset({ x: this.drawerOffset })
-      .zIndex(5)
-      .gesture(
-        PanGesture({ direction: PanDirection.Horizontal })
-          .onActionStart(() => {
-            // 可以在这里添加开始滑动的逻辑
-          })
-          .onActionUpdate((event: GestureEvent) => {
-            if (event.offsetX > 0 && !this.isDrawerOpen) {
-              // 向右滑动打开侧边栏
-              this.drawerOffset = Math.min(event.offsetX, this.drawerWidth)
-            } else if (event.offsetX < 0 && this.isDrawerOpen) {
-              // 向左滑动关闭侧边栏
-              this.drawerOffset = Math.max(this.drawerWidth + event.offsetX, 0)
-            }
-          })
-          .onActionEnd(() => {
-            // 滑动结束，判断是否完全打开或关闭
-            if (this.drawerOffset > this.drawerWidth / 2) {
-              this.openDrawer()
-            } else {
-              this.closeDrawer()
-            }
-          })
-      )
+      .backgroundColor('#F5F5F5')
 
-      // 底部圆角矩形输入区域
-      Row() {
-        // 输入框
-        TextInput({ placeholder: '', text: this.inputText })
-          .layoutWeight(1)
-          .height(40)
-          .backgroundColor('#F5F5F5')
-          .borderRadius(20)
-          .border({ width: 0 })
-          .padding({ left: 16, right: 16 })
-          .fontSize(15)
-          .margin({ left: 16 })
-          .onChange((value: string) => {
-            this.inputText = value
-          })
-
-        // 图片上传按钮
-        Image($r('app.media.ic_add'))
-          .width(24)
-          .height(24)
-          .margin({ left: 12, right: 12 })
-          .onClick(() => {
-            // TODO: 实现图片上传功能
-          })
-
-        // 语音输入按钮 / 发送按钮
-        if (this.inputText.trim().length > 0) {
-          // 发送按钮
-          Button()
-            .width(40)
-            .height(40)
-            .borderRadius(20)
-            .backgroundColor('#020204')
-            .margin({ right: 16 })
-            .onClick(() => {
-              this.sendMessage()
-            })
-        } else {
-          // 语音输入按钮
-          Image($r('app.media.ic_voice'))
-            .width(24)
-            .height(24)
-            .margin({ left: 12, right: 16 })
-            .onClick(() => {
-              // TODO: 实现语音输入功能
-            })
-        }
-      }
-      .width('90%')
-      .height(64)
-      .backgroundColor('#FFFFFF')
-      .borderRadius(28)
-      .shadow({
-        radius: 16,
-        color: '#1A000000',
-        offsetX: 6,
-        offsetY: 6
+      // 底部输入框
+      ChatInput({
+        inputText: $inputText,
+        onSend: (text) => this.handleSend(text),
+        onPickImage: () => this.handlePickImage(),
+        onCamera: () => this.handleCamera()
       })
-      .margin({ bottom: 6 })
-      .offset({ x: this.drawerOffset })
-      .zIndex(5)
-
-      // 侧边栏
-      Column() {
-        this.SidebarContent()
-      }
-      .width(this.drawerWidth)
-      .height('100%')
-      .backgroundColor('#FFFFFF')
-      .position({ x: 0, y: 0 })
-      .zIndex(1)
     }
     .width('100%')
     .height('100%')
+  }
+
+  // ========== 顶部栏 ==========
+  @Builder Header() {
+    Row() {
+      // 菜单按钮
+      Image($r('app.media.ic_menu'))
+        .width(24)
+        .height(24)
+        .margin({ left: 16 })
+        .onClick(() => {
+          this.isDrawerOpen = !this.isDrawerOpen
+        })
+
+      Blank()
+
+      // 视图切换
+      Row() {
+        this.ViewModeButton('聊天', 'chat')
+        this.ViewModeButton('分屏', 'split')
+        this.ViewModeButton('画板', 'geometry')
+      }
+      .backgroundColor('#E0E0E0')
+      .borderRadius(20)
+      .padding(2)
+
+      Blank()
+
+      // 更多按钮
+      Image($r('app.media.ic_more'))
+        .width(24)
+        .height(24)
+        .margin({ right: 16 })
+        .onClick(() => {
+          // TODO: 显示更多选项
+        })
+    }
+    .width('100%')
+    .height(56)
     .backgroundColor('#FFFFFF')
   }
 
-  // 侧边栏内容
-  @Builder SidebarContent() {
+  // ========== 视图切换按钮 ==========
+  @Builder ViewModeButton(label: string, mode: ViewMode) {
+    Text(label)
+      .fontSize(14)
+      .fontColor(this.viewMode === mode ? '#FFFFFF' : '#020204')
+      .padding({ left: 16, right: 16, top: 6, bottom: 6 })
+      .borderRadius(18)
+      .backgroundColor(this.viewMode === mode ? '#4ecca3' : Color.Transparent)
+      .onClick(() => {
+        this.viewMode = mode
+      })
+  }
+
+  // ========== 聊天区域 ==========
+  @Builder ChatArea() {
     Column() {
-      // 侧边栏头部
-      Row() {
-        Text('菜单')
-          .fontSize(20)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#020204')
+      // 消息列表
+      List({ scroller: this.scroller }) {
+        ForEach(this.chatMessages, (message: ChatMessage) => {
+          ListItem() {
+            ChatMessageBubble({
+              message: message,
+              showTime: true
+            })
+          }
+        })
       }
       .width('100%')
-      .height(56)
-      .padding({ left: 24, top: 8, bottom: 8 })
+      .layoutWeight(1)
       .backgroundColor('#FFFFFF')
-
-      Divider()
-        .color('#F0F0F0')
-
-      // 侧边栏菜单项
-      Column() {
-        this.SidebarItem('新建对话')
-        this.SidebarItem('历史记录')
-        this.SidebarItem('设置')
-        this.SidebarItem('关于')
-      }
-      .width('100%')
-
-      Blank()
+      .padding({ top: 8, bottom: 80 })
     }
-    .width('100%')
+    .width(this.viewMode === 'split' ? '40%' : '100%')
     .height('100%')
   }
 
-  // 侧边栏菜单项
-  @Builder SidebarItem(text: string) {
-    Row() {
-      Text(text)
-        .fontSize(16)
-        .fontColor('#020204')
+  // ========== 几何画板区域 ==========
+  @Builder GeometryArea() {
+    Column() {
+      // 工具栏
+      ToolPanel({
+        currentTool: $currentTool,
+        onToolChange: (tool) => this.handleToolChange(tool)
+      })
+
+      // GeoGebra 画板
+      GeoGebraWeb({
+        config: {
+          showToolBar: true,
+          showAlgebraInput: true,
+          language: 'zh'
+        },
+        onReady: () => {
+          this.isGeoGebraReady = true
+          console.info('GeoGebra 就绪')
+        },
+        onGeometryChange: (data) => {
+          console.info('图形变化:', data)
+        },
+        onError: (error) => {
+          console.error('GeoGebra 错误:', error)
+        }
+      })
     }
-    .width('100%')
-    .height(48)
-    .padding({ left: 24, right: 24 })
-    .onClick(() => {
-      this.closeDrawer()
-      // TODO: 处理菜单项点击
-    })
+    .width(this.viewMode === 'split' ? '60%' : '100%')
+    .height('100%')
+    .backgroundColor('#1a1a2e')
   }
 
-  // 打开侧边栏
-  openDrawer() {
-    this.isDrawerOpen = true
-    this.drawerOffset = this.drawerWidth
-  }
+  // ========== 事件处理 ==========
 
-  // 关闭侧边栏
-  closeDrawer() {
-    this.isDrawerOpen = false
-    this.drawerOffset = 0
-  }
+  /**
+   * 发送消息
+   */
+  private async handleSend(text: string): Promise<void> {
+    // 添加用户消息
+    const userMsg = createUserMessage(text)
+    this.chatMessages.push(userMsg)
+    this.scrollToBottom()
 
-  // 切换侧边栏
-  toggleDrawer() {
-    if (this.isDrawerOpen) {
-      this.closeDrawer()
-    } else {
-      this.openDrawer()
+    // 显示 AI 加载状态
+    this.isAILoading = true
+
+    try {
+      // 调用 AI 服务
+      const reply = await AIService.chat(text, {
+        history: this.chatMessages.slice(-10).map(m => ({
+          role: m.isUser ? 'user' : 'assistant',
+          content: m.content
+        }))
+      })
+
+      // 添加 AI 回复
+      const aiMsg = createAIMessage(reply)
+      this.chatMessages.push(aiMsg)
+      this.scrollToBottom()
+    } catch (error) {
+      console.error('AI 对话失败:', error)
+      // 添加错误消息
+      const errorMsg = createAIMessage('抱歉，发生了错误，请稍后重试。')
+      this.chatMessages.push(errorMsg)
+    } finally {
+      this.isAILoading = false
     }
   }
 
-  // 聊天消息项
-  @Builder ChatItem(message: ChatMessage) {
-    Row() {
-      if (message.isUser) {
-        Blank()
-        this.MessageBubble(message.content, true)
-      } else {
-        this.MessageBubble(message.content, false)
-        Blank()
-      }
-    }
-    .width('100%')
-    .padding({ top: 12, bottom: 12 })
+  /**
+   * 选择图片
+   */
+  private async handlePickImage(): Promise<void> {
+    // TODO: 实现图片选择
+    // 1. 调用 PhotoPicker 选择图片
+    // 2. 调用 AIService.recognizeImage 识别
+    // 3. 将识别结果注入 GeoGebra
   }
 
-  // 消息气泡
-  @Builder MessageBubble(content: string, isUser: boolean) {
-    Text(content)
-      .fontSize(15)
-      .lineHeight(22)
-      .fontColor(isUser ? '#FFFFFF' : '#020204')
-      .padding(16)
-      .borderRadius(16)
-      .backgroundColor(isUser ? '#020204' : '#F5F5F5')
-
+  /**
+   * 拍照
+   */
+  private async handleCamera(): Promise<void> {
+    // TODO: 实现相机拍照
   }
 
-  // 发送消息
-  sendMessage() {
-    if (this.inputText.trim().length === 0) {
+  /**
+   * 工具切换
+   */
+  private handleToolChange(tool: GeometryTool): void {
+    if (!this.isGeoGebraReady) {
       return
     }
 
-    // 添加用户消息
-    this.chatMessages.push({
-      id: this.chatMessages.length,
-      content: this.inputText,
-      isUser: true,
-      timestamp: new Date().getTime()
-    })
+    // 映射到 GeoGebra 工具
+    const toolMap: Record<GeometryTool, string> = {
+      'select': '0',
+      'point': '1',
+      'segment': '2',
+      'line': '4',
+      'circle': '6',
+      'polygon': '16',
+      'midpoint': '18',
+      'intersect': '3',
+      'perpendicular': '8',
+      'parallel': '9',
+      'measure': '',
+      'label': ''
+    }
 
-    // 清空输入框
-    this.inputText = ''
+    const ggbTool = toolMap[tool]
+    if (ggbTool && this.geoGebraRef) {
+      // 设置 GeoGebra 工具模式
+      this.geoGebraRef.evalCommand(`SetMode(${ggbTool})`)
+    }
   }
-}
 
-// 聊天消息数据结构
-interface ChatMessage {
-  id: number
-  content: string
-  isUser: boolean
-  timestamp: number
+  /**
+   * 滚动到底部
+   */
+  private scrollToBottom(): void {
+    this.scroller.scrollEdge(Edge.Bottom)
+  }
 }
