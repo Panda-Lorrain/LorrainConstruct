@@ -3,7 +3,12 @@
     "allow": [
       "WebSearch",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git restore:*)",
+      "Bash(git checkout:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(python python_generator.py)",
+      "Bash(python interactive_math_prototype.py)"
     ]
   }
 }

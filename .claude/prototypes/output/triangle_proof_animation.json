@@ -1,0 +1,269 @@
+{
+  "metadata": {
+    "title": "等腰三角形性质证明",
+    "version": "1.0",
+    "total_duration": 20.0,
+    "created_at": "2024-01-01",
+    "scene_count": 5
+  },
+  "geometry": {
+    "points": {
+      "A": {
+        "x": 0,
+        "y": 3
+      },
+      "B": {
+        "x": -2,
+        "y": 0
+      },
+      "C": {
+        "x": 2,
+        "y": 0
+      },
+      "D": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "lines": {
+      "AB": {
+        "start": "0,3",
+        "end": "-2,0",
+        "length": 3.605551275463989
+      },
+      "AC": {
+        "start": "0,3",
+        "end": "2,0",
+        "length": 3.605551275463989
+      },
+      "BC": {
+        "start": "-2,0",
+        "end": "2,0",
+        "length": 4.0
+      },
+      "BD": {
+        "start": "-2,0",
+        "end": "0,0",
+        "length": 2.0
+      },
+      "DC": {
+        "start": "0,0",
+        "end": "2,0",
+        "length": 2.0
+      },
+      "AD": {
+        "start": "0,3",
+        "end": "0,0",
+        "length": 3.0
+      }
+    },
+    "circles": {}
+  },
+  "scenes": [
+    {
+      "num": 1,
+      "name": "展示等腰三角形",
+      "duration": 5.0,
+      "animations": [
+        {
+          "type": "LineAnimation",
+          "target": "AB",
+          "duration": 1.0,
+          "params": {
+            "color": "#00c6ff",
+            "width": 2
+          }
+        },
+        {
+          "type": "LineAnimation",
+          "target": "AC",
+          "duration": 1.0,
+          "params": {
+            "color": "#00c6ff",
+            "width": 2
+          }
+        },
+        {
+          "type": "LineAnimation",
+          "target": "BC",
+          "duration": 1.0,
+          "params": {
+            "color": "#00c6ff",
+            "width": 2
+          }
+        }
+      ],
+      "elements": {
+        "points": [
+          "A",
+          "B",
+          "C"
+        ],
+        "lines": [
+          "AB",
+          "AC",
+          "BC"
+        ]
+      }
+    },
+    {
+      "num": 2,
+      "name": "标记中点",
+      "duration": 4.0,
+      "animations": [
+        {
+          "type": "PointAnimation",
+          "target": "D",
+          "duration": 0.5,
+          "params": {
+            "color": "#FFD700",
+            "size": 8
+          }
+        },
+        {
+          "type": "LineAnimation",
+          "target": "BD",
+          "duration": 1.0,
+          "params": {
+            "color": "#666666",
+            "width": 1,
+            "dashed": true
+          }
+        },
+        {
+          "type": "LineAnimation",
+          "target": "DC",
+          "duration": 1.0,
+          "params": {
+            "color": "#666666",
+            "width": 1,
+            "dashed": true
+          }
+        }
+      ],
+      "elements": {
+        "points": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "lines": [
+          "AB",
+          "AC",
+          "BC",
+          "BD",
+          "DC"
+        ]
+      }
+    },
+    {
+      "num": 3,
+      "name": "高亮等腰",
+      "duration": 4.0,
+      "animations": [
+        {
+          "type": "PulseAnimation",
+          "target": "AB",
+          "duration": 2.0,
+          "params": {
+            "color": "#ff006e",
+            "scale": 1.2
+          }
+        },
+        {
+          "type": "PulseAnimation",
+          "target": "AC",
+          "duration": 2.0,
+          "params": {
+            "color": "#ff006e",
+            "scale": 1.2
+          }
+        }
+      ],
+      "elements": {
+        "points": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "lines": [
+          "AB",
+          "AC",
+          "BC",
+          "AD"
+        ]
+      }
+    },
+    {
+      "num": 4,
+      "name": "绘制中线",
+      "duration": 3.0,
+      "animations": [
+        {
+          "type": "LineAnimation",
+          "target": "AD",
+          "duration": 1.5,
+          "params": {
+            "color": "#00ff00",
+            "width": 3
+          }
+        }
+      ],
+      "elements": {
+        "points": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "lines": [
+          "AB",
+          "AC",
+          "BC",
+          "AD"
+        ]
+      }
+    },
+    {
+      "num": 5,
+      "name": "证明垂直",
+      "duration": 4.0,
+      "animations": [
+        {
+          "type": "RightAngleAnimation",
+          "target": "B-D-C",
+          "duration": 1.0,
+          "params": {
+            "color": "#00ff00",
+            "size": 20
+          }
+        },
+        {
+          "type": "PulseAnimation",
+          "target": "AD",
+          "duration": 2.0,
+          "params": {
+            "color": "#00ff00",
+            "scale": 1.2
+          }
+        }
+      ],
+      "elements": {
+        "points": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "lines": [
+          "AB",
+          "AC",
+          "BC",
+          "AD"
+        ]
+      }
+    }
+  ]
+}

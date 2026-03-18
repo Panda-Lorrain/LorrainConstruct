@@ -1,0 +1,66 @@
+{
+  "description": "等腰三角形性质探索",
+  "points": {
+    "A": {
+      "x": 0,
+      "y": 3,
+      "draggable": true,
+      "label": "A",
+      "color": "#ffffff",
+      "description": "顶点"
+    },
+    "B": {
+      "x": -2,
+      "y": 0,
+      "draggable": false,
+      "label": "B",
+      "color": "#ffffff",
+      "description": "左底点"
+    },
+    "C": {
+      "x": 2,
+      "y": 0,
+      "draggable": false,
+      "label": "C",
+      "color": "#ffffff",
+      "description": "右底点"
+    }
+  },
+  "lines": [
+    {
+      "id": "AB",
+      "start": "A",
+      "end": "B",
+      "color": "#00c6ff",
+      "width": 2.0,
+      "description": "腰AB"
+    },
+    {
+      "id": "AC",
+      "start": "A",
+      "end": "C",
+      "color": "#00c6ff",
+      "width": 2.0,
+      "description": "腰AC"
+    },
+    {
+      "id": "BC",
+      "start": "B",
+      "end": "C",
+      "color": "#00c6ff",
+      "width": 2.0,
+      "description": "底边BC"
+    }
+  ],
+  "constraints": [
+    {
+      "type": "length_equal",
+      "elements": [
+        "AB",
+        "AC"
+      ],
+      "message": "AB = AC（等腰三角形）",
+      "tolerance": 0.1
+    }
+  ]
+}
