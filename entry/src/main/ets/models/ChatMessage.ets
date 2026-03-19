@@ -61,12 +61,13 @@ export function createAIMessage(content: string, geometryCommands?: string[]): C
 /**
  * 创建几何画板消息
  */
-export function createGeometryMessage(content?: string): ChatMessage {
+export function createGeometryMessage(content?: string, geometryCommands?: string[]): ChatMessage {
   return {
     id: generateId(),
     content: content || '画板',
     isUser: false,
     timestamp: Date.now(),
+    geometryCommands,
     status: 'sent',
     type: 'geometry'
   }

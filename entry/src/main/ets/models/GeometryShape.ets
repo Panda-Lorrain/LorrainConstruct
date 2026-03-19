@@ -1,68 +1,10 @@
-import { Coords } from '../types'
-
-/**
- * 几何图形类型
- */
-export type ShapeType = 'point' | 'line' | 'segment' | 'circle' | 'polygon' | 'arc' | 'angle'
-
-/**
- * 几何图形基础接口
- */
-export interface GeometryShape {
-  /** 图形名称（如 A, B, C） */
-  name: string
-
-  /** 图形类型 */
-  type: ShapeType
-
-  /** 是否可见 */
-  visible: boolean
-
-  /** 是否选中 */
-  selected: boolean
-
-  /** GeoGebra 原始数据 */
-  ggbData?: Record<string, string | number>
-}
-
-/**
- * 点
- */
-export interface PointShape extends GeometryShape {
-  type: 'point'
-  x: number
-  y: number
-  label?: string
-}
-
-/**
- * 线段
- */
-export interface SegmentShape extends GeometryShape {
-  type: 'segment'
-  startPoint: string  // 起点名称
-  endPoint: string    // 终点名称
-}
-
-/**
- * 圆
- */
-export interface CircleShape extends GeometryShape {
-  type: 'circle'
-  center: string      // 圆心名称
-  radius: number
-}
-
-/**
- * 多边形
- */
-export interface PolygonShape extends GeometryShape {
-  type: 'polygon'
-  vertices: string[]  // 顶点名称数组
-}
+// Re-export types from centralized location
+export { GeometryShape, ShapeType, PointShape, SegmentShape, CircleShape, PolygonShape } from '../types/MathModel'
 
 /**
  * GeoGebra 命令生成器
+ * NOTE: This is for INITIAL model loading only - not for interactive editing
+ * The geometry board is now view-only after initialization.
  */
 export class GGBCommandBuilder {
   private commands: string[] = []

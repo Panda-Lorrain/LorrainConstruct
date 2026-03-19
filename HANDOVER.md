@@ -58,8 +58,7 @@ entry/src/main/ets/
 │   │   └── ChatMessage.ets      # 消息气泡组件
 │   │
 │   └── geometry/
-│       ├── GeoGebraWeb.ets      # GeoGebra WebView 组件（核心）
-│       └── ToolPanel.ets        # 几何工具面板
+│       └── GeoGebraWeb.ets      # GeoGebra WebView 组件（只读模式）
 │
 ├── services/
 │   ├── AIService.ets            # AI 识别 + 对话服务
@@ -116,8 +115,7 @@ entry/src/main/ets/
 │   │   └── ChatMessage.ets        # 消息气泡
 │   │
 │   └── geometry/
-│       ├── GeoGebraWeb.ets        # GeoGebra WebView 组件
-│       └── ToolPanel.ets          # 几何工具面板
+│       └── GeoGebraWeb.ets        # GeoGebra WebView 组件（只读模式）
 │
 ├── services/
 │   ├── AIService.ets              # AI 服务
@@ -162,11 +160,10 @@ struct GeoGebraWeb {
   evalCommands(commands: string[]): Promise<void>
   exportGGB(): Promise<string>
   importGGB(base64: string): Promise<void>
-  clearAll(): Promise<void>
+  resetView(): Promise<void>
 
   // 回调
   onReady?: () => void
-  onGeometryChange?: (data: string) => void
   onError?: (error: string) => void
 }
 ```
@@ -180,12 +177,9 @@ class BridgeService {
   // 调用 JS 方法
   static async callJS(controller, method, ...args): Promise<string>
 
-  // GeoGebra 专用方法
-  static async evalGGBCommand(controller, command): Promise<string>
-  static async evalGGBCommands(controller, commands): Promise<void>
+  // GeoGebra 专用方法 (View-Only)
   static async getGGBBase64(controller): Promise<string>
   static async setGGBBase64(controller, base64): Promise<string>
-  static async clearAll(controller): Promise<string>
 
   // 监听 WebView 事件
   static on(type, callback): void
@@ -244,9 +238,9 @@ const commands = builder.build()
 
 | 任务 | 详细说明 |
 |------|----------|
-| **AI 图像识别集成** | 1. 拍照/选图后调用 `AIService.recognizeImage(imageUri)`<br>2. 获取返回的 `commands[]`<br>3. 调用 `geoGebraRef.evalCommands(commands)` |
+| **AI 图像识别集成** | 1. 拍照/选图后调用 `AIService.recognizeImage(imageUri)`<br>2. 获取返回的 `commands[]`<br>3. 调用 GeoGebra 初始化时设置 `initialCommands` |
 | **GeoGebra 命令格式** | 确保 AI 返回的命令格式与 GeoGebra 兼容，参考命令表 |
-| **工具模式联动** | ToolPanel 切换工具时，调用 `ggbApplet.setMode(mode)` |
+| **画板模式** | View-only mode - only display, zoom, and pan. No editing allowed. |
 
 ### Phase 3：导出功能
 
@@ -377,18 +371,6 @@ async handlePickImage() {
 
   // 3. 注入 GeoGebra
   await this.geoGebraRef?.evalCommands(recognition.commands)
-}
-```
-
-### 7.3 WebView 通知原生
-
-```javascript
-// 在 geogebra/index.html 中
-function notifyGeometryChange(api) {
-  if (window.nativeBridge && window.nativeBridge.onGeometryChange) {
-    const data = getGeometryData(api)
-    window.nativeBridge.onGeometryChange(JSON.stringify(data))
-  }
 }
 ```
 

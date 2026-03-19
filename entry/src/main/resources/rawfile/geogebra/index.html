@@ -20,6 +20,17 @@
       width: 100%;
       height: 100%;
     }
+    /* 强制 GeoGebra 填充整个容器 */
+    #ggb-element > div {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* 隐藏可能的侧边栏和标题栏 */
+    .ggbpanel, .panelContent, [class*="algebra"],
+    .gwt-HTML:has(.GeoGebraEditorTitle), .GeoGebraEditorTitle,
+    [class*="banner"], [class*="titleBar"], [class*="TitleBar"] {
+      display: none !important;
+    }
     .loading {
       position: fixed;
       top: 50%;
@@ -56,21 +67,27 @@
   <script src="https://www.geogebra.org/apps/deployggb.js"></script>
 
   <script>
-    // GeoGebra 配置
+    // GeoGebra 配置 (View-Only Mode)
     const ggbParams = {
-      "appName": "classic",
+      "appName": "graphing",            // 使用图形计算器模式，更简洁
       "width": window.innerWidth,
       "height": window.innerHeight,
-      "showToolBar": true,
-      "showAlgebraInput": true,
+      "showToolBar": false,             // Disabled: No editing toolbar
+      "showAlgebraInput": false,        // Disabled: No algebra input
+      "showAlgebraView": false,         // Disabled: Hide algebra panel (left white area)
       "showMenuBar": false,
-      "enableRightClick": true,
-      "enableShiftDragZoom": true,
-      "showResetIcon": true,
+      "enableRightClick": false,        // Disabled: No right-click menu
+      "enableShiftDragZoom": true,      // Keep: Enable zoom with Shift+drag
+      "showResetIcon": false,           // Disabled: No reset icon
+      "allowUndo": false,               // New: Disable undo
+      "enableLabelDrags": false,        // New: Disable label dragging
+      "enablePointCapture": false,      // New: Disable point capture
       "language": "zh",
-      "showZoomButtons": true,
+      "showZoomButtons": true,          // Keep: Show zoom controls
       "capturingThreshold": null,
       "enableFileFeatures": false,
+      "showBanner": false,              // 隐藏 GeoGebra 标题栏
+      "showTitleBar": false,            // 隐藏标题栏
       "appletOnLoad": function(api) {
         initApplet(api);
       }
@@ -97,83 +114,12 @@
         window.nativeBridge.onReady();
       }
 
-      // 监听图形变化
-      api.registerAddListener(function(objName) {
-        notifyGeometryChange(api);
-      });
-
-      api.registerRemoveListener(function(objName) {
-        notifyGeometryChange(api);
-      });
-
-      api.registerUpdateListener(function(objName) {
-        notifyGeometryChange(api);
-      });
-
-      api.registerRenameListener(function(oldName, newName) {
-        notifyGeometryChange(api);
-      });
-
-      console.log('GeoGebra 初始化完成');
-    }
-
-    // 通知原生层图形变化
-    function notifyGeometryChange(api) {
-      if (window.nativeBridge && window.nativeBridge.onGeometryChange) {
-        try {
-          const data = getGeometryData(api);
-          window.nativeBridge.onGeometryChange(JSON.stringify(data));
-        } catch (e) {
-          console.error('通知图形变化失败:', e);
-        }
-      }
-    }
-
-    // 获取几何数据
-    function getGeometryData(api) {
-      const objNames = api.getAllObjectNames();
-      const objects = {};
-
-      objNames.forEach(function(name) {
-        const type = api.getObjectType(name);
-        const obj = {
-          name: name,
-          type: type,
-          visible: api.getVisible(name),
-          color: api.getColor(name)
-        };
-
-        // 根据类型获取具体数据
-        switch (type) {
-          case 'point':
-            obj.coords = api.getCoords(name);
-            break;
-          case 'line':
-          case 'segment':
-            obj.startPoint = api.getStartPoint(name, 0);
-            obj.endPoint = api.getStartPoint(name, 1);
-            break;
-          case 'circle':
-            obj.center = api.getCenter(name);
-            obj.radius = api.getValue(name);
-            break;
-          case 'polygon':
-            obj.vertices = api.getVertices(name);
-            break;
-        }
-
-        objects[name] = obj;
-      });
-
-      return {
-        timestamp: Date.now(),
-        objects: objects
-      };
+      console.log('GeoGebra 初始化完成 (View-Only Mode)');
     }
 
     // ========== 供原生调用的方法 ==========
 
-    // 执行 GeoGebra 命令
+    // 执行 GeoGebra 命令 (用于初始化模型)
     function evalCommand(cmd) {
       try {
         return ggbApplet.evalCommand(cmd);
@@ -181,13 +127,6 @@
         console.error('执行命令失败:', cmd, e);
         return false;
       }
-    }
-
-    // 批量执行命令
-    function evalCommands(cmds) {
-      cmds.forEach(function(cmd) {
-        evalCommand(cmd);
-      });
     }
 
     // 获取 Base64 数据
@@ -198,16 +137,6 @@
     // 设置 Base64 数据
     function setBase64(base64) {
       return ggbApplet.setBase64(base64);
-    }
-
-    // 清空画板
-    function refresh() {
-      return ggbApplet.refresh();
-    }
-
-    // 设置工具模式
-    function setMode(mode) {
-      return ggbApplet.setMode(parseInt(mode));
     }
 
     // 导出 PNG

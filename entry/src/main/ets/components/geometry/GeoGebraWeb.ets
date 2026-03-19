@@ -5,7 +5,6 @@
 
 import webview from '@ohos.web.webview'
 import { BridgeService } from '../../services/BridgeService'
-import { GGBCommandBuilder } from '../../models/GeometryShape'
 
 /**
  * GeoGebra 配置
@@ -35,19 +34,22 @@ export struct GeoGebraWeb {
 
   /** 配置 */
   @Prop config: GeoGebraConfig = {
-    showToolBar: true,
-    showAlgebraInput: true,
+    showToolBar: false,
+    showAlgebraInput: false,
     language: 'zh'
   }
+
+  /** 初始命令列表 */
+  @Prop initialCommands: string[] = []
+
+  /** 命令是否已执行 */
+  @State commandsExecuted: boolean = false
 
   /** 是否已就绪 */
   @State isReady: boolean = false
 
   /** 加载中 */
   @State isLoading: boolean = true
-
-  /** 图形变化回调 */
-  onGeometryChange?: (data: string) => void
 
   /** 就绪回调 */
   onReady?: () => void
@@ -81,7 +83,6 @@ export struct GeoGebraWeb {
           name: 'nativeBridge',
           methodList: [
             'onMessage',
-            'onGeometryChange',
             'onExport',
             'onError',
             'onReady'
@@ -110,6 +111,10 @@ export struct GeoGebraWeb {
     .height('100%')
     .onAppear(() => {
       this.initBridge()
+      // 如果有初始命令，在就绪后执行
+      if (this.initialCommands.length > 0) {
+        this.executeInitialCommands()
+      }
     })
   }
 
@@ -122,105 +127,45 @@ export struct GeoGebraWeb {
       this.onReady?.()
     })
 
-    BridgeService.on('geometryChange', (message) => {
-      if (typeof message.data === 'string') {
-        this.onGeometryChange?.(message.data)
-      }
-    })
-
     BridgeService.on('error', (message) => {
       this.onError?.(String(message.data))
     })
   }
 
-  // ==================== 公开方法 ====================
-
   /**
-   * 添加点
+   * 执行初始命令
    */
-  async addPoint(name: string, x: number, y: number): Promise<void> {
-    await this.evalCommand(`${name} = (${x}, ${y})`)
+  private async executeInitialCommands(): Promise<void> {
+    // 等待 WebView 就绪
+    while (!this.isReady) {
+      await new Promise<void>(resolve => setTimeout(resolve, 100))
+    }
+
+    try {
+      // 批量执行命令
+      for (const cmd of this.initialCommands) {
+        await this.evalCommand(cmd)
+        // 添加小延迟避免过快
+        await new Promise<void>(resolve => setTimeout(resolve, 50))
+      }
+      this.commandsExecuted = true
+    } catch (error) {
+      console.error('执行初始命令失败:', error)
+      this.onError?.(`命令执行失败: ${error}`)
+    }
   }
 
-  /**
-   * 添加线段
-   */
-  async addSegment(name: string, p1: string, p2: string): Promise<void> {
-    await this.evalCommand(`${name} = Segment(${p1}, ${p2})`)
-  }
+  // ==================== 公开方法 (View-Only) ====================
 
   /**
-   * 添加直线
+   * 执行 GeoGebra 命令 - 仅用于初始化模型
    */
-  async addLine(name: string, p1: string, p2: string): Promise<void> {
-    await this.evalCommand(`${name} = Line(${p1}, ${p2})`)
-  }
-
-  /**
-   * 添加圆（圆心+半径）
-   */
-  async addCircle(name: string, center: string, radius: number): Promise<void> {
-    await this.evalCommand(`${name} = Circle(${center}, ${radius})`)
-  }
-
-  /**
-   * 添加圆（圆心+过点）
-   */
-  async addCircleThrough(name: string, center: string, point: string): Promise<void> {
-    await this.evalCommand(`${name} = Circle(${center}, ${point})`)
-  }
-
-  /**
-   * 添加多边形
-   */
-  async addPolygon(name: string, ...points: string[]): Promise<void> {
-    await this.evalCommand(`${name} = Polygon(${points.join(', ')})`)
-  }
-
-  /**
-   * 添加交点
-   */
-  async addIntersection(name: string, obj1: string, obj2: string): Promise<void> {
-    await this.evalCommand(`${name} = Intersect(${obj1}, ${obj2})`)
-  }
-
-  /**
-   * 添加中点
-   */
-  async addMidpoint(name: string, p1: string, p2: string): Promise<void> {
-    await this.evalCommand(`${name} = Midpoint(${p1}, ${p2})`)
-  }
-
-  /**
-   * 执行 GeoGebra 命令
-   */
-  async evalCommand(command: string): Promise<void> {
+  private async evalCommand(command: string): Promise<void> {
     if (!this.isReady) {
       console.warn('GeoGebra 未就绪')
       return
     }
-    await BridgeService.evalGGBCommand(this.controller, command)
-  }
-
-  /**
-   * 批量执行命令
-   */
-  async evalCommands(commands: string[]): Promise<void> {
-    await BridgeService.evalGGBCommands(this.controller, commands)
-  }
-
-  /**
-   * 使用命令构建器
-   */
-  async evalBuilder(builder: GGBCommandBuilder): Promise<void> {
-    await this.evalCommands(builder.build())
-  }
-
-  /**
-   * 清空画板
-   */
-  async clearAll(): Promise<void> {
-    await BridgeService.clearAll(this.controller)
+    await BridgeService.callJS(this.controller, 'evalCommand', command)
   }
 
   /**
@@ -235,20 +180,6 @@ export struct GeoGebraWeb {
    */
   async importGGB(base64: string): Promise<void> {
     await BridgeService.setGGBBase64(this.controller, base64)
-  }
-
-  /**
-   * 设置对象颜色
-   */
-  async setColor(name: string, r: number, g: number, b: number): Promise<void> {
-    await this.evalCommand(`SetColor(${name}, ${r}, ${g}, ${b})`)
-  }
-
-  /**
-   * 显示/隐藏标签
-   */
-  async showLabel(name: string, show: boolean = true): Promise<void> {
-    await this.evalCommand(`ShowLabel(${name}, ${show})`)
   }
 
   /**

@@ -72,9 +72,7 @@ LorrainConstruct/
 │   │   │   │   └── MessageList.ets     # 消息列表
 │   │   │   │
 │   │   │   ├── geometry/               # 几何画板组件
-│   │   │   │   ├── GeoGebraWeb.ets     # GeoGebra WebView
-│   │   │   │   ├── ToolPanel.ets       # 工具面板
-│   │   │   │   └── ExportPanel.ets     # 导出面板
+│   │   │   │   └── GeoGebraWeb.ets     # GeoGebra WebView (只读模式)
 │   │   │   │
 │   │   │   └── common/                 # 通用组件
 │   │   │       ├── Header.ets          # 顶部栏

@@ -91,11 +91,11 @@ export class FileService {
   static async readFile(filePath: string): Promise<string> {
     const file = fs.openSync(filePath, fs.OpenMode.READ_ONLY)
     const stat = fs.statSync(filePath)
-    const buffer = new ArrayBuffer(stat.size)
+    const buffer = new Uint8Array(stat.size)
     fs.readSync(file.fd, buffer)
     fs.closeSync(file)
 
-    return String.fromCharCode(...new Uint8Array(buffer))
+    return String.fromCharCode(...buffer)
   }
 
   /**

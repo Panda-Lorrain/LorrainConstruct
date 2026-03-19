@@ -13,7 +13,8 @@
       "Bash(npm run:*)",
       "Bash(./hvigor/hvigor-wrapper.js)",
       "Bash(hvigorw)",
-      "Bash(ls -la *.bat)"
+      "Bash(ls -la *.bat)",
+      "Bash(hvigorw assembleHap --mode module -p entry)"
     ]
   }
 }

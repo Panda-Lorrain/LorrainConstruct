@@ -109,15 +109,13 @@ export struct ChatMessageBubble {
       Column() {
         GeoGebraWeb({
           config: {
-            showToolBar: true,
+            showToolBar: false,
             showAlgebraInput: false,
             language: 'zh'
           },
+          initialCommands: this.message.geometryCommands || [],
           onReady: () => {
             console.info('画板就绪')
-          },
-          onGeometryChange: (data) => {
-            console.info('画板图形变化:', data)
           },
           onError: (error) => {
             console.error('画板错误:', error)

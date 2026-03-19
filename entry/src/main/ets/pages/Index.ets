@@ -69,7 +69,7 @@ struct Index {
       Blank()
 
       // 标题
-      Text('智能几何助手')
+      Text('洛兰构')
         .fontSize(18)
         .fontWeight(FontWeight.Medium)
         .fontColor('#020204')
@@ -169,7 +169,43 @@ struct Index {
    * 选择图片
    */
   private async handlePickImage(): Promise<void> {
-    // TODO: 实现图片选择
+    try {
+      // 导入 ImageService
+      const ImageModule = await import('../services/ImageService')
+      const ImageService = ImageModule.ImageService
+
+      // 选择图片
+      const imageUri = await ImageService.selectImage()
+
+      // 添加用户消息（包含图片）
+      const userMsg = createUserMessage('请帮我分析这道题目', imageUri)
+      this.chatMessages.push(userMsg)
+      this.scrollToBottom()
+
+      // 显示加载状态
+      this.isAILoading = true
+
+      // 调用 AI 分析
+      const result = await AIService.analyzeImage(imageUri)
+
+      // 转换 MathModel 为命令
+      const MathModelModule = await import('../services/MathModelService')
+      const MathModelService = MathModelModule.MathModelService
+      const commands = MathModelService.toGGBCommands(result.model.shapes)
+
+      // 添加 AI 回复消息
+      const aiMsg = createGeometryMessage(result.text, commands)
+      this.chatMessages.push(aiMsg)
+      this.scrollToBottom()
+
+    } catch (error) {
+      console.error('图片处理失败:', error)
+      const errorMsg = createAIMessage('抱歉，图片处理失败，请重试。')
+      this.chatMessages.push(errorMsg)
+      this.scrollToBottom()
+    } finally {
+      this.isAILoading = false
+    }
   }
 
   /**

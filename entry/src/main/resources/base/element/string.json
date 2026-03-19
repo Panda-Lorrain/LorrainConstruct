@@ -11,6 +11,22 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "permission_internet_reason",
+      "value": "需要网络权限以访问在线数学模型服务"
+    },
+    {
+      "name": "permission_read_media_reason",
+      "value": "需要读取媒体权限以访问相册中的图片"
+    },
+    {
+      "name": "permission_write_media_reason",
+      "value": "需要写入媒体权限以保存生成的图片"
+    },
+    {
+      "name": "permission_camera_reason",
+      "value": "需要相机权限以拍摄照片或使用相机"
     }
   ]
 }

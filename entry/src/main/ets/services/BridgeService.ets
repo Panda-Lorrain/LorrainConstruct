@@ -6,14 +6,24 @@
 import webview from '@ohos.web.webview'
 
 /**
- * ESObject 类型定义（用于替代 any）
+ * ESObject type import
  */
-declare type ESObject = Record<string, object | string | number | boolean | null | undefined>
+import { ESObject, MathModel, GeometryShape } from '../types'
 
 /**
  * 桥接消息类型
  */
-export type BridgeMessageType = 'geometryChange' | 'export' | 'error' | 'ready'
+export type BridgeMessageType = 'export' | 'error' | 'ready' | 'modelImport' | 'modelExport'
+
+
+/**
+ * 桥接错误类型
+ */
+export interface BridgeError {
+  code: string
+  message: string
+  details?: Record<string, string | number | boolean | object | null>
+}
 
 /**
  * 桥接消息
@@ -34,10 +44,11 @@ export type BridgeCallback = (message: BridgeMessage) => void
  */
 interface BridgeObject {
   onMessage: (type: BridgeMessageType, data: string) => void
-  onGeometryChange: (data: string) => void
   onExport: (data: string) => void
   onError: (error: string) => void
   onReady: () => void
+  onModelImport: (data: string) => void
+  onModelExport: (data: string) => void
 }
 
 /**
@@ -62,51 +73,67 @@ export class BridgeService {
           type,
           data: BridgeService.parseData(data),
           timestamp: Date.now()
-        }
+        } as BridgeMessage
         BridgeService.emit(type, message)
-      },
-
-      /**
-       * 几何图形变化
-       */
-      onGeometryChange: (data: string) => {
-        BridgeService.emit('geometryChange', {
-          type: 'geometryChange',
-          data: BridgeService.parseData(data),
-          timestamp: Date.now()
-        })
       },
 
       /**
        * 导出请求
        */
       onExport: (data: string) => {
-        BridgeService.emit('export', {
+        const exportMsg: BridgeMessage = {
           type: 'export',
           data,
           timestamp: Date.now()
-        })
+        } as BridgeMessage
+        BridgeService.emit('export', exportMsg)
       },
 
       /**
        * 错误报告
        */
       onError: (error: string) => {
-        BridgeService.emit('error', {
+        const errorMsg: BridgeMessage = {
           type: 'error',
           data: error,
           timestamp: Date.now()
-        })
+        } as BridgeMessage
+        BridgeService.emit('error', errorMsg)
       },
 
       /**
        * GeoGebra 就绪
        */
       onReady: () => {
-        BridgeService.emit('ready', {
+        const readyMsg: BridgeMessage = {
           type: 'ready',
           timestamp: Date.now()
-        })
+        } as BridgeMessage
+        BridgeService.emit('ready', readyMsg)
+      },
+
+      /**
+       * 模型导入
+       */
+      onModelImport: (data: string) => {
+        const importMsg: BridgeMessage = {
+          type: 'modelImport',
+          data: BridgeService.parseData(data),
+          timestamp: Date.now()
+        } as BridgeMessage
+        BridgeService.emit('modelImport', importMsg)
+      },
+
+      /**
+       * 模型导出
+       */
+      onModelExport: (data: string) => {
+        const exportMsg: BridgeMessage = {
+          type: 'modelExport',
+          data,
+          timestamp: Date.now()
+        } as BridgeMessage
+        BridgeService.emit('modelExport', exportMsg)
       }
     }
   }
@@ -184,28 +211,6 @@ export class BridgeService {
   }
 
   /**
-   * 注入 GeoGebra 命令
-   */
-  static async evalGGBCommand(
-    webController: webview.WebviewController,
-    command: string
-  ): Promise<string> {
-    return await BridgeService.callJS(webController, 'ggbApplet.evalCommand', command)
-  }
-
-  /**
-   * 批量注入 GeoGebra 命令
-   */
-  static async evalGGBCommands(
-    webController: webview.WebviewController,
-    commands: string[]
-  ): Promise<void> {
-    for (const cmd of commands) {
-      await BridgeService.evalGGBCommand(webController, cmd)
-    }
-  }
-
-  /**
    * 获取 GeoGebra Base64 数据
    */
   static async getGGBBase64(
@@ -225,11 +230,157 @@ export class BridgeService {
   }
 
   /**
-   * 清空画板
+   * 验证数学模型格式
    */
-  static async clearAll(
-    webController: webview.WebviewController
-  ): Promise<string> {
-    return await BridgeService.callJS(webController, 'ggbApplet.refresh')
+  static validateModel(data: MathModel | object | null): boolean {
+    if (typeof data !== 'object' || data === null) {
+      return false
+    }
+
+    const model = data as Record<string, string | number | boolean | object | null>
+
+    if (!model.version || typeof model.version !== 'string') {
+      return false
+    }
+
+    if (!Array.isArray(model.shapes)) {
+      return false
+    }
+
+    // 验证每个形状
+    const shapes = model.shapes as (GeometryShape | string | number | boolean | null)[]
+    for (const shape of shapes) {
+      if (typeof shape !== 'object' || shape === null) {
+        return false
+      }
+
+      const shapeObj = shape as GeometryShape
+
+      if (!shapeObj.type || !shapeObj.name) {
+        return false
+      }
+
+      // 验证不同形状类型的必需字段
+      switch (shapeObj.type) {
+        case 'point':
+          if (typeof shapeObj.x !== 'number' || typeof shapeObj.y !== 'number') {
+            return false
+          }
+          break
+        case 'line':
+          if (!shapeObj.x1 || !shapeObj.y1 || !shapeObj.x2 || !shapeObj.y2) {
+            return false
+          }
+          break
+        case 'circle':
+          if (!shapeObj.x || !shapeObj.y || typeof shapeObj.radius !== 'number') {
+            return false
+          }
+          break
+        case 'polygon':
+          if (!shapeObj.points || !Array.isArray(shapeObj.points) || shapeObj.points.length < 3) {
+            return false
+          }
+          break
+      }
+    }
+
+    return true
+  }
+
+  /**
+   * 导出模型数据为 XML 格式
+   */
+  static modelToXML(model: MathModel): string {
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<mathModel version="${model.version}">
+  <shapes>`
+
+    for (const shape of model.shapes) {
+      xml += `\n    <${shape.type} name="${shape.name}"`
+
+      switch (shape.type) {
+        case 'point':
+          xml += ` x="${shape.x}" y="${shape.y}"`
+          break
+        case 'line':
+          xml += ` x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}"`
+          break
+        case 'circle':
+          xml += ` x="${shape.x}" y="${shape.y}" radius="${shape.radius}"`
+          break
+        case 'polygon':
+          const points = shape.points!.map(p => `${p.x},${p.y}`).join(' ')
+          xml += ` points="${points}"`
+          break
+      }
+
+      if (shape.visible !== undefined) {
+        xml += ` visible="${shape.visible}"`
+      }
+      if (shape.color) {
+        xml += ` color="${shape.color}"`
+      }
+
+      xml += ' />'
+    }
+
+    xml += `
+  </shapes>
+`
+
+    if (model.metadata) {
+      xml += '  <metadata>'
+      if (model.metadata.title) {
+        xml += `\n    <title>${model.metadata.title}</title>`
+      }
+      if (model.metadata.description) {
+        xml += `\n    <description>${model.metadata.description}</description>`
+      }
+      xml += '\n  </metadata>'
+    }
+
+    xml += '</mathModel>'
+    return xml
+  }
+
+  /**
+   * 导出模型数据为 JSON 格式
+   */
+  static modelToJSON(model: MathModel): string {
+    return JSON.stringify(model, null, 2)
+  }
+
+  /**
+   * 将模型转换为 GeoGebra 命令数组
+   */
+  static modelToGGBCommands(model: MathModel): string[] {
+    const commands: string[] = []
+
+    for (const shape of model.shapes) {
+      let cmd = ''
+
+      switch (shape.type) {
+        case 'point':
+          cmd = `${shape.name} = (${shape.x}, ${shape.y})`
+          break
+        case 'line':
+          cmd = `${shape.name} = Line((${shape.x1}, ${shape.y1}), (${shape.x2}, ${shape.y2}))`
+          break
+        case 'circle':
+          cmd = `${shape.name} = Circle((${shape.x}, ${shape.y}), ${shape.radius})`
+          break
+        case 'polygon':
+          const points = shape.points!.map(p => `(${p.x}, ${p.y})`).join(', ')
+          cmd = `${shape.name} = Polygon(${points})`
+          break
+      }
+
+      if (cmd) {
+        commands.push(cmd)
+      }
+    }
+
+    return commands
   }
 }
