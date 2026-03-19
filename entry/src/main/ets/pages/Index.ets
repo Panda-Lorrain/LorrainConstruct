@@ -108,9 +108,10 @@ struct Index {
       .layoutWeight(1)
       .backgroundColor('#FFFFFF')
       .padding({ top: 8, bottom: 80 })
+      .scrollBar(BarState.Off)
     }
     .width('100%')
-    .height('100%')
+    .height('95%')
   }
 
   // ========== 事件处理 ==========
@@ -120,7 +121,7 @@ struct Index {
    */
   private async handleSend(text: string): Promise<void> {
     // 检查是否是 /画板 命令
-    if (text.trim() === '/画板' || text.trim() === '/geometry') {
+    if (text.trim() === '/DB' || text.trim() === '/geometry') {
       // 添加用户消息（显示命令）
       const userMsg = createUserMessage(text)
       this.chatMessages.push(userMsg)

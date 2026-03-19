@@ -83,7 +83,7 @@ export struct ChatInput {
       }
     }
     .width('100%')
-    .height(64)
+    .height(60)
     .backgroundColor('#FFFFFF')
     .borderRadius({ topLeft: 24, topRight: 24 })
     .shadow({
