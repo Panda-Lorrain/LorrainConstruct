@@ -6,6 +6,19 @@
 import http from '@ohos.net.http'
 
 /**
+ * ESObject 类型定义
+ */
+declare type ESObject = Record<string, object | string | number | boolean | null | undefined>
+
+/**
+ * 历史消息接口
+ */
+interface HistoryMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+/**
  * AI 服务配置
  */
 interface AIConfig {
@@ -31,7 +44,7 @@ export interface RecognitionResult {
  */
 export interface ChatContext {
   /** 历史消息 */
-  history: Array<{ role: 'user' | 'assistant', content: string }>
+  history: HistoryMessage[]
   /** 当前图形状态（可选） */
   geometryState?: string
 }
@@ -50,7 +63,15 @@ export class AIService {
    * 配置服务
    */
   static configure(config: Partial<AIConfig>): void {
-    AIService.config = { ...AIService.config, ...config }
+    if (config.baseUrl !== undefined) {
+      AIService.config.baseUrl = config.baseUrl
+    }
+    if (config.apiKey !== undefined) {
+      AIService.config.apiKey = config.apiKey
+    }
+    if (config.timeout !== undefined) {
+      AIService.config.timeout = config.timeout
+    }
   }
 
   /**
@@ -64,7 +85,7 @@ export class AIService {
 
     try {
       // 读取图片并转为 base64
-      const imageBase64 = await this.readImageAsBase64(imageUri)
+      const imageBase64 = await AIService.readImageAsBase64(imageUri)
 
       const response = await httpRequest.request(
         `${AIService.config.baseUrl}/recognize`,
@@ -84,11 +105,11 @@ export class AIService {
       )
 
       if (response.responseCode === 200) {
-        const result = JSON.parse(response.result as string)
+        const result: ESObject = JSON.parse(response.result as string) as ESObject
         return {
-          text: result.text || '',
-          commands: result.commands || [],
-          confidence: result.confidence || 0
+          text: result.text as string || '',
+          commands: result.commands as string[] || [],
+          confidence: result.confidence as number || 0
         }
       } else {
         throw new Error(`识别失败: ${response.responseCode}`)
@@ -128,8 +149,8 @@ export class AIService {
       )
 
       if (response.responseCode === 200) {
-        const result = JSON.parse(response.result as string)
-        return result.reply || result.content || ''
+        const result: ESObject = JSON.parse(response.result as string) as ESObject
+        return (result.reply as string) || (result.content as string) || ''
       } else {
         throw new Error(`对话失败: ${response.responseCode}`)
       }

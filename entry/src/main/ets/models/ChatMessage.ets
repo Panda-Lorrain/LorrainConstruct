@@ -23,6 +23,9 @@ export interface ChatMessage {
 
   /** 消息状态 */
   status?: 'pending' | 'sent' | 'error'
+
+  /** 消息类型：普通文本或包含几何画板 */
+  type?: 'text' | 'geometry'
 }
 
 /**
@@ -35,7 +38,8 @@ export function createUserMessage(content: string, imageUri?: string): ChatMessa
     isUser: true,
     timestamp: Date.now(),
     imageUri,
-    status: 'sent'
+    status: 'sent',
+    type: 'text'
   }
 }
 
@@ -49,7 +53,22 @@ export function createAIMessage(content: string, geometryCommands?: string[]): C
     isUser: false,
     timestamp: Date.now(),
     geometryCommands,
-    status: 'sent'
+    status: 'sent',
+    type: geometryCommands ? 'geometry' : 'text'
+  }
+}
+
+/**
+ * 创建几何画板消息
+ */
+export function createGeometryMessage(content?: string): ChatMessage {
+  return {
+    id: generateId(),
+    content: content || '画板',
+    isUser: false,
+    timestamp: Date.now(),
+    status: 'sent',
+    type: 'geometry'
   }
 }
 

@@ -76,6 +76,7 @@ export struct GeoGebraWeb {
           this.onError?.(event?.error.getErrorInfo() || '加载失败')
         })
         .javaScriptProxy({
+          controller: this.controller,
           object: BridgeService.createBridge(this.controller),
           name: 'nativeBridge',
           methodList: [

@@ -37,10 +37,10 @@ export class FileService {
    * 获取保存目录
    */
   static getSaveDirectory(): string {
-    if (!this.context) {
+    if (!FileService.context) {
       throw new Error('FileService 未初始化')
     }
-    return this.context.filesDir
+    return FileService.context.filesDir
   }
 
   /**
@@ -51,7 +51,7 @@ export class FileService {
    * @returns 文件路径
    */
   static async saveFile(content: string, filename: string): Promise<string> {
-    const dir = this.getSaveDirectory()
+    const dir = FileService.getSaveDirectory()
     const filePath = `${dir}/${filename}`
 
     const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY)
@@ -69,11 +69,11 @@ export class FileService {
    * @returns 文件路径
    */
   static async saveBinaryFile(data: string, filename: string): Promise<string> {
-    const dir = this.getSaveDirectory()
+    const dir = FileService.getSaveDirectory()
     const filePath = `${dir}/${filename}`
 
     // Base64 解码为 ArrayBuffer
-    const buffer = this.base64ToArrayBuffer(data)
+    const buffer = FileService.base64ToArrayBuffer(data)
 
     const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY)
     fs.writeSync(file.fd, buffer)

@@ -24,7 +24,7 @@ export type GeometryTool =
  */
 interface ToolDefinition {
   id: GeometryTool
-  icon: Resource
+  symbolName: string
   label: string
   ggbTool?: string
 }
@@ -42,18 +42,18 @@ export struct ToolPanel {
 
   /** 工具列表 */
   private tools: ToolDefinition[] = [
-    { id: 'select', icon: $r('app.media.ic_select'), label: '选择', ggbTool: '0' },
-    { id: 'point', icon: $r('app.media.ic_point'), label: '点', ggbTool: '1' },
-    { id: 'segment', icon: $r('app.media.ic_segment'), label: '线段', ggbTool: '2' },
-    { id: 'line', icon: $r('app.media.ic_line'), label: '直线', ggbTool: '4' },
-    { id: 'circle', icon: $r('app.media.ic_circle'), label: '圆', ggbTool: '6' },
-    { id: 'polygon', icon: $r('app.media.ic_polygon'), label: '多边形', ggbTool: '16' },
-    { id: 'midpoint', icon: $r('app.media.ic_midpoint'), label: '中点', ggbTool: '18' },
-    { id: 'intersect', icon: $r('app.media.ic_intersect'), label: '交点', ggbTool: '3' },
-    { id: 'perpendicular', icon: $r('app.media.ic_perpendicular'), label: '垂线', ggbTool: '8' },
-    { id: 'parallel', icon: $r('app.media.ic_parallel'), label: '平行线', ggbTool: '9' },
-    { id: 'measure', icon: $r('app.media.ic_measure'), label: '测量' },
-    { id: 'label', icon: $r('app.media.ic_label'), label: '标签' }
+    { id: 'select', symbolName: 'sys.symbol.hand_point_right', label: '选择', ggbTool: '0' },
+    { id: 'point', symbolName: 'sys.symbol.circle_fill', label: '点', ggbTool: '1' },
+    { id: 'segment', symbolName: 'sys.symbol.line_diagonal', label: '线段', ggbTool: '2' },
+    { id: 'line', symbolName: 'sys.symbol.line_3_horizontal', label: '直线', ggbTool: '4' },
+    { id: 'circle', symbolName: 'sys.symbol.circle', label: '圆', ggbTool: '6' },
+    { id: 'polygon', symbolName: 'sys.symbol.pentagon', label: '多边形', ggbTool: '16' },
+    { id: 'midpoint', symbolName: 'sys.symbol.scope', label: '中点', ggbTool: '18' },
+    { id: 'intersect', symbolName: 'sys.symbol.arrow_up_bin', label: '交点', ggbTool: '3' },
+    { id: 'perpendicular', symbolName: 'sys.symbol.arrow_up_right', label: '垂线', ggbTool: '8' },
+    { id: 'parallel', symbolName: 'sys.symbol.arrow_right', label: '平行线', ggbTool: '9' },
+    { id: 'measure', symbolName: 'sys.symbol.ruler', label: '测量' },
+    { id: 'label', symbolName: 'sys.symbol.tag', label: '标签' }
   ]
 
   build() {
@@ -71,10 +71,9 @@ export struct ToolPanel {
 
   @Builder ToolButton(tool: ToolDefinition) {
     Column() {
-      Image(tool.icon)
-        .width(24)
-        .height(24)
-        .fillColor(this.currentTool === tool.id ? '#4ecca3' : '#9E9E9E')
+      SymbolGlyph($r(tool.symbolName))
+        .fontSize(24)
+        .fontColor([this.currentTool === tool.id ? '#4ecca3' : '#9E9E9E'])
 
       Text(tool.label)
         .fontSize(10)

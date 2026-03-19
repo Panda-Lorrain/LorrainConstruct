@@ -8,7 +8,12 @@
       "Bash(git checkout:*)",
       "WebFetch(domain:github.com)",
       "Bash(python python_generator.py)",
-      "Bash(python interactive_math_prototype.py)"
+      "Bash(python interactive_math_prototype.py)",
+      "mcp__ide__getDiagnostics",
+      "Bash(npm run:*)",
+      "Bash(./hvigor/hvigor-wrapper.js)",
+      "Bash(hvigorw)",
+      "Bash(ls -la *.bat)"
     ]
   }
 }

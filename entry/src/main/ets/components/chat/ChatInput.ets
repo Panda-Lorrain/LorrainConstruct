@@ -22,27 +22,25 @@ export struct ChatInput {
   build() {
     Row() {
       // 图片按钮
-      Image($r('app.media.ic_image'))
-        .width(24)
-        .height(24)
-        .fillColor('#9E9E9E')
+      SymbolGlyph($r('app.media.photo'))
+        .fontSize(24)
+        .fontColor(['#9E9E9E'])
         .margin({ left: 16 })
         .onClick(() => {
           this.onPickImage?.()
         })
 
       // 相机按钮
-      Image($r('app.media.ic_camera'))
-        .width(24)
-        .height(24)
-        .fillColor('#9E9E9E')
+      SymbolGlyph($r('sys.symbol.camera'))
+        .fontSize(24)
+        .fontColor(['#9E9E9E'])
         .margin({ left: 12 })
         .onClick(() => {
           this.onCamera?.()
         })
 
       // 输入框
-      TextInput({ placeholder: '输入问题或描述...', text: this.inputText })
+      TextInput({ placeholder: '输入问题、描述或 /画板 生成画板...', text: this.inputText })
         .layoutWeight(1)
         .height(40)
         .backgroundColor('#F5F5F5')
@@ -61,10 +59,9 @@ export struct ChatInput {
       // 发送按钮
       if (this.inputText.trim().length > 0) {
         Button() {
-          Image($r('app.media.ic_send'))
-            .width(20)
-            .height(20)
-            .fillColor('#FFFFFF')
+          SymbolGlyph($r('sys.symbol.paperplane'))
+            .fontSize(20)
+            .fontColor([Color.White])
         }
         .width(40)
         .height(40)
@@ -76,10 +73,9 @@ export struct ChatInput {
         })
       } else {
         // 语音按钮
-        Image($r('app.media.ic_voice'))
-          .width(24)
-          .height(24)
-          .fillColor('#9E9E9E')
+        SymbolGlyph($r('sys.symbol.mic'))
+          .fontSize(24)
+          .fontColor(['#9E9E9E'])
           .margin({ left: 8, right: 16 })
           .onClick(() => {
             // TODO: 语音输入

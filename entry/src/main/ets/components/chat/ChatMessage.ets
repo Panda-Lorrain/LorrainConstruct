@@ -3,6 +3,8 @@
  */
 
 import { ChatMessage as ChatMsg } from '../../models/ChatMessage'
+import { GeoGebraWeb } from '../geometry/GeoGebraWeb'
+import webview from '@ohos.web.webview'
 
 /**
  * 消息气泡组件
@@ -48,6 +50,18 @@ export struct ChatMessageBubble {
 
   @Builder MessageContent(isUser: boolean) {
     Column() {
+      // 文字内容（如果有）
+      if (this.message.content) {
+        Text(this.message.content)
+          .fontSize(15)
+          .lineHeight(22)
+          .fontColor(isUser ? '#FFFFFF' : '#020204')
+          .padding(12)
+          .borderRadius(16)
+          .backgroundColor(isUser ? '#4ecca3' : '#F5F5F5')
+          .margin({ bottom: this.message.type === 'geometry' ? 8 : 0 })
+      }
+
       // 图片（如果有）
       if (this.message.imageUri) {
         Image(this.message.imageUri)
@@ -58,14 +72,10 @@ export struct ChatMessageBubble {
           .margin({ bottom: 8 })
       }
 
-      // 文字内容
-      Text(this.message.content)
-        .fontSize(15)
-        .lineHeight(22)
-        .fontColor(isUser ? '#FFFFFF' : '#020204')
-        .padding(12)
-        .borderRadius(16)
-        .backgroundColor(isUser ? '#4ecca3' : '#F5F5F5')
+      // 几何画板（如果是几何类型消息）
+      if (this.message.type === 'geometry') {
+        this.GeometryBoard()
+      }
 
       // 加载状态
       if (this.message.status === 'pending') {
@@ -91,7 +101,36 @@ export struct ChatMessageBubble {
       }
     }
     .alignItems(isUser ? HorizontalAlign.End : HorizontalAlign.Start)
-    .maxWidth('75%')
+    .constraintSize({ maxWidth: '90%' })
+  }
+
+  @Builder GeometryBoard() {
+    Stack() {
+      Column() {
+        GeoGebraWeb({
+          config: {
+            showToolBar: true,
+            showAlgebraInput: false,
+            language: 'zh'
+          },
+          onReady: () => {
+            console.info('画板就绪')
+          },
+          onGeometryChange: (data) => {
+            console.info('画板图形变化:', data)
+          },
+          onError: (error) => {
+            console.error('画板错误:', error)
+          }
+        })
+      }
+      .width('100%')
+      .height(300)
+      .backgroundColor('#1a1a2e')
+      .borderRadius(12)
+      .clip(true)
+    }
+    .width('100%')
   }
 
   /**

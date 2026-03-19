@@ -6,6 +6,11 @@
 import webview from '@ohos.web.webview'
 
 /**
+ * ESObject 类型定义（用于替代 any）
+ */
+declare type ESObject = Record<string, object | string | number | boolean | null | undefined>
+
+/**
  * 桥接消息类型
  */
 export type BridgeMessageType = 'geometryChange' | 'export' | 'error' | 'ready'
@@ -15,7 +20,7 @@ export type BridgeMessageType = 'geometryChange' | 'export' | 'error' | 'ready'
  */
 export interface BridgeMessage {
   type: BridgeMessageType
-  data?: string | Record<string, any>
+  data?: string | ESObject
   timestamp: number
 }
 
@@ -23,6 +28,17 @@ export interface BridgeMessage {
  * 桥接回调类型
  */
 export type BridgeCallback = (message: BridgeMessage) => void
+
+/**
+ * 桥接对象接口
+ */
+interface BridgeObject {
+  onMessage: (type: BridgeMessageType, data: string) => void
+  onGeometryChange: (data: string) => void
+  onExport: (data: string) => void
+  onError: (error: string) => void
+  onReady: () => void
+}
 
 /**
  * 桥接服务类
@@ -36,7 +52,7 @@ export class BridgeService {
    * @param webController - WebView 控制器
    * @returns 桥接对象
    */
-  static createBridge(webController: webview.WebviewController): object {
+  static createBridge(webController: webview.WebviewController): BridgeObject {
     return {
       /**
        * 接收来自 WebView 的消息
@@ -99,10 +115,10 @@ export class BridgeService {
    * 监听消息
    */
   static on(type: BridgeMessageType, callback: BridgeCallback): void {
-    if (!this.callbacks.has(type)) {
-      this.callbacks.set(type, [])
+    if (!BridgeService.callbacks.has(type)) {
+      BridgeService.callbacks.set(type, [])
     }
-    this.callbacks.get(type)?.push(callback)
+    BridgeService.callbacks.get(type)?.push(callback)
   }
 
   /**
@@ -110,9 +126,9 @@ export class BridgeService {
    */
   static off(type: BridgeMessageType, callback?: BridgeCallback): void {
     if (!callback) {
-      this.callbacks.delete(type)
+      BridgeService.callbacks.delete(type)
     } else {
-      const callbacks = this.callbacks.get(type)
+      const callbacks = BridgeService.callbacks.get(type)
       if (callbacks) {
         const index = callbacks.indexOf(callback)
         if (index > -1) {
@@ -126,7 +142,7 @@ export class BridgeService {
    * 触发消息
    */
   private static emit(type: BridgeMessageType, message: BridgeMessage): void {
-    const callbacks = this.callbacks.get(type)
+    const callbacks = BridgeService.callbacks.get(type)
     if (callbacks) {
       callbacks.forEach(cb => cb(message))
     }
@@ -135,9 +151,9 @@ export class BridgeService {
   /**
    * 解析数据
    */
-  private static parseData(data: string): string | Record<string, any> {
+  private static parseData(data: string): string | ESObject {
     try {
-      return JSON.parse(data)
+      return JSON.parse(data) as ESObject
     } catch {
       return data
     }
@@ -154,7 +170,7 @@ export class BridgeService {
   static async callJS(
     webController: webview.WebviewController,
     method: string,
-    ...args: any[]
+    ...args: (string | number | boolean | ESObject)[]
   ): Promise<string> {
     const argsStr = args.map(arg => {
       if (typeof arg === 'string') {
@@ -174,7 +190,7 @@ export class BridgeService {
     webController: webview.WebviewController,
     command: string
   ): Promise<string> {
-    return await this.callJS(webController, 'ggbApplet.evalCommand', command)
+    return await BridgeService.callJS(webController, 'ggbApplet.evalCommand', command)
   }
 
   /**
@@ -185,7 +201,7 @@ export class BridgeService {
     commands: string[]
   ): Promise<void> {
     for (const cmd of commands) {
-      await this.evalGGBCommand(webController, cmd)
+      await BridgeService.evalGGBCommand(webController, cmd)
     }
   }
 
@@ -195,7 +211,7 @@ export class BridgeService {
   static async getGGBBase64(
     webController: webview.WebviewController
   ): Promise<string> {
-    return await this.callJS(webController, 'ggbApplet.getBase64')
+    return await BridgeService.callJS(webController, 'ggbApplet.getBase64')
   }
 
   /**
@@ -205,7 +221,7 @@ export class BridgeService {
     webController: webview.WebviewController,
     base64: string
   ): Promise<string> {
-    return await this.callJS(webController, 'ggbApplet.setBase64', base64)
+    return await BridgeService.callJS(webController, 'ggbApplet.setBase64', base64)
   }
 
   /**
@@ -214,6 +230,6 @@ export class BridgeService {
   static async clearAll(
     webController: webview.WebviewController
   ): Promise<string> {
-    return await this.callJS(webController, 'ggbApplet.refresh')
+    return await BridgeService.callJS(webController, 'ggbApplet.refresh')
   }
 }
