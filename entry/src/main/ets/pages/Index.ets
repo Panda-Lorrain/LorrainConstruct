@@ -2,7 +2,7 @@
  * 主页面 - 聊天 + 几何画板集成
  */
 
-import { ChatMessage, createUserMessage, createAIMessage, createGeometryMessage } from '../models/ChatMessage'
+import { ChatMessage, createUserMessage, createAIMessage,createGeometryMessage  } from '../models/ChatMessage'
 import { ChatInput } from '../components/chat/ChatInput'
 import { ChatMessageBubble } from '../components/chat/ChatMessage'
 import { AIService } from '../services/AIService'
