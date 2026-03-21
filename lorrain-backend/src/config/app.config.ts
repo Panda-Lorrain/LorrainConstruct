@@ -17,7 +17,7 @@ export interface AppConfig {
 }
 
 export const appConfig: AppConfig = {
-  port: parseInt(process.env.PORT || '3000', 10),
+  port: parseInt(process.env.PORT || '8080', 10),
   nodeEnv: (process.env.NODE_ENV as AppConfig['nodeEnv']) || 'development',
   cors: {
     origin: process.env.CORS_ORIGIN || '*',

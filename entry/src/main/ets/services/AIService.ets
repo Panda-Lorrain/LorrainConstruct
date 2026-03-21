@@ -51,6 +51,16 @@ export interface ChatContext {
 }
 
 /**
+ * 聊天响应结果
+ */
+export interface ChatResponse {
+  /** 回复文本 */
+  reply: string
+  /** 几何命令 */
+  geometryCommands: string[]
+}
+
+/**
  * 图像分析结果
  */
 export interface AnalysisResult {
@@ -65,9 +75,9 @@ export interface AnalysisResult {
  */
 export class AIService {
   private static config: AIConfig = {
-    baseUrl: 'https://api.example.com',  // 替换为实际 API 地址
+    baseUrl: 'http://10.0.2.2:8080',  // 模拟器使用 10.0.2.2 访问主机 localhost，真机使用局域网 IP
     apiKey: '',
-    timeout: 30000
+    timeout: 60000  // 增加超时时间到 60 秒
   }
 
   /** Mock 模式开关 */
@@ -172,14 +182,14 @@ export class AIService {
    *
    * @param message - 用户消息
    * @param context - 对话上下文
-   * @returns AI 回复
+   * @returns AI 回复（包含回复文本和几何命令）
    */
-  static async chat(message: string, context?: ChatContext): Promise<string> {
+  static async chat(message: string, context?: ChatContext): Promise<ChatResponse> {
     const httpRequest = http.createHttp()
 
     try {
       const response = await httpRequest.request(
-        `${AIService.config.baseUrl}/chat`,
+        `${AIService.config.baseUrl}/api/chat`,
         {
           method: http.RequestMethod.POST,
           header: {
@@ -198,7 +208,10 @@ export class AIService {
 
       if (response.responseCode === 200) {
         const result: ESObject = JSON.parse(response.result as string) as ESObject
-        return (result.reply as string) || (result.content as string) || ''
+        return {
+          reply: (result.reply as string) || (result.content as string) || '',
+          geometryCommands: (result.geometryCommands as string[]) || []
+        }
       } else {
         throw new Error(`对话失败: ${response.responseCode}`)
       }

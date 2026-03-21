@@ -14,7 +14,10 @@
       "Bash(./hvigor/hvigor-wrapper.js)",
       "Bash(hvigorw)",
       "Bash(ls -la *.bat)",
-      "Bash(hvigorw assembleHap --mode module -p entry)"
+      "Bash(hvigorw assembleHap --mode module -p entry)",
+      "Bash(curl -s http://localhost:3000/health)",
+      "Bash(pkill -f -n \"node.*lorrain-backend.*\")",
+      "Bash(curl:*)"
     ]
   }
 }

@@ -63,9 +63,11 @@ export function startServer(): void {
   const app = createApp()
   const port = appConfig.port
 
-  app.listen(port, () => {
+  // 监听 0.0.0.0 以允许模拟器通过 10.0.2.2 访问
+  app.listen(port, '0.0.0.0', () => {
     logger.info(`Server started on port ${port}`)
     logger.info(`Environment: ${appConfig.nodeEnv}`)
+    logger.info(`Listening on 0.0.0.0:${port}`)
     logger.info(`Health check: http://localhost:${port}/health`)
   })
 }

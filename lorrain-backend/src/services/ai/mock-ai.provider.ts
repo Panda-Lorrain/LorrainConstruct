@@ -44,7 +44,7 @@ export class MockAIProvider implements IAIProvider {
         reply: '好的，我来画一个圆。圆心在原点，半径为5。',
         geometryCommands: [
           'O = (0, 0)',
-          'c: Circle(O, 5)'
+          'c = Circle(O, 5)'
         ]
       }
     }

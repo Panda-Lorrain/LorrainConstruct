@@ -22,7 +22,7 @@ export struct ChatInput {
   build() {
     Row() {
       // 图片按钮
-      SymbolGlyph($r('app.media.photo'))
+      SymbolGlyph($r('sys.media.AI_phone'))
         .fontSize(24)
         .fontColor(['#9E9E9E'])
         .margin({ left: 16 })

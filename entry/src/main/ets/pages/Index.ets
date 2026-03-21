@@ -143,23 +143,38 @@ struct Index {
     this.isAILoading = true
 
     try {
+      console.info('[Index] 发送消息到 AI:', text)
+
       // 调用 AI 服务
       const historyMessages: HistoryMessageForAI[] = this.chatMessages.slice(-10).map((m: ChatMessage): HistoryMessageForAI => ({
         role: m.isUser ? 'user' : 'assistant',
         content: m.content
       }))
-      const reply = await AIService.chat(text, {
+
+      console.info('[Index] 历史消息数量:', historyMessages.length)
+
+      const response = await AIService.chat(text, {
         history: historyMessages
       })
 
-      // 添加 AI 回复
-      const aiMsg = createAIMessage(reply)
-      this.chatMessages.push(aiMsg)
+      console.info('[Index] AI 回复:', response.reply)
+      console.info('[Index] 几何命令数量:', response.geometryCommands?.length)
+
+      // 根据是否有几何命令决定消息类型
+      if (response.geometryCommands && response.geometryCommands.length > 0) {
+        // 有几何命令，创建画板消息
+        const geometryMsg = createGeometryMessage(response.reply, response.geometryCommands)
+        this.chatMessages.push(geometryMsg)
+      } else {
+        // 普通文本回复
+        const aiMsg = createAIMessage(response.reply)
+        this.chatMessages.push(aiMsg)
+      }
       this.scrollToBottom()
     } catch (error) {
-      console.error('AI 对话失败:', error)
-      // 添加错误消息
-      const errorMsg = createAIMessage('抱歉，发生了错误，请稍后重试。')
+      console.error('[Index] AI 对话失败:', JSON.stringify(error))
+      // 添加错误消息，显示具体错误
+      const errorMsg = createAIMessage('抱歉，发生了错误: ' + JSON.stringify(error))
       this.chatMessages.push(errorMsg)
     } finally {
       this.isAILoading = false
@@ -171,12 +186,15 @@ struct Index {
    */
   private async handlePickImage(): Promise<void> {
     try {
+      console.info('[Index] 开始选择图片')
+
       // 导入 ImageService
       const ImageModule = await import('../services/ImageService')
       const ImageService = ImageModule.ImageService
 
       // 选择图片
       const imageUri = await ImageService.selectImage()
+      console.info('[Index] 已选择图片:', imageUri)
 
       // 添加用户消息（包含图片）
       const userMsg = createUserMessage('请帮我分析这道题目', imageUri)
@@ -186,13 +204,20 @@ struct Index {
       // 显示加载状态
       this.isAILoading = true
 
+      console.info('[Index] 开始分析图片...')
+
       // 调用 AI 分析
       const result = await AIService.analyzeImage(imageUri)
+
+      console.info('[Index] 分析结果:', result.text)
+      console.info('[Index] 模型形状数量:', result.model.shapes?.length)
 
       // 转换 MathModel 为命令
       const MathModelModule = await import('../services/MathModelService')
       const MathModelService = MathModelModule.MathModelService
       const commands = MathModelService.toGGBCommands(result.model.shapes)
+
+      console.info('[Index] 生成的命令数量:', commands.length)
 
       // 添加 AI 回复消息
       const aiMsg = createGeometryMessage(result.text, commands)
@@ -200,8 +225,8 @@ struct Index {
       this.scrollToBottom()
 
     } catch (error) {
-      console.error('图片处理失败:', error)
-      const errorMsg = createAIMessage('抱歉，图片处理失败，请重试。')
+      console.error('[Index] 图片处理失败:', JSON.stringify(error))
+      const errorMsg = createAIMessage('抱歉，图片处理失败: ' + JSON.stringify(error))
       this.chatMessages.push(errorMsg)
       this.scrollToBottom()
     } finally {
